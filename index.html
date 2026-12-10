@@ -154,6 +154,86 @@ var DATA = [
     cozum: "10 SN TAKTIK: Ilk denklemden a*b = a + b. Ikinci denklemden a*b^2 = 9(a + b) = 9ab => b = 9. Ilk denklemde yerine yaz: 9a = a + 9 => 8a = 9 => a = 9/8."
   },
   {
+        id: 106, exam: "OABT", yil: "2026", konu: "Analiz",
+    baslik: "2026 OABT Ilkmat - Soru 6 (Trigonometri)",
+    soru: "0 < x < pi/2 olmak uzere (sin(x) - 2sin^3(x)) / [sin(2x) * cos(x)] = 1/4 denklemini saglayan x gercel sayisi icin sin(2x) degeri kactir?",
+    siklar: ["A) sqrt(2)/3", "B) 2*sqrt(2)/3", "C) sqrt(2)/4", "D) 3*sqrt(2)/4", "E) sqrt(6)/6"],
+    cevap: 1,
+    cozum: "10 SN TAKTIK: Pay = sin(x)(1 - 2sin^2(x)) = sin(x)cos(2x). Payda = 2sin(x)cos^2(x). Sadelestir: cos(2x) / (2cos^2(x)) = 1/4 => 2cos(2x) = cos^2(x) = (1 + cos(2x))/2 => 3cos(2x) = 1 => cos(2x) = 1/3. Dik ucgenden sin(2x) = 2*sqrt(2)/3."
+  },
+  {
+    id: 107, exam: "OABT", yil: "2026", konu: "Analiz",
+    baslik: "2026 OABT Ilkmat - Soru 7 (Limit)",
+    soru: "lim (x->0) (arcsin x - x) / x^3 limitinin degeri kactir?",
+    siklar: ["A) 1/6", "B) 1/3", "C) 1/2", "D) 0", "E) 1"],
+    cevap: 0,
+    cozum: "10 SN TAKTIK: Taylor acilimi: arcsin(x) = x + x^3/6 + ... Paydan x cikinca x^3/6 kalir. Paydadaki x^3 ile sadelestiginde sonuc 1/6."
+  },
+  {
+    id: 108, exam: "OABT", yil: "2026", konu: "Analiz",
+    baslik: "2026 OABT Ilkmat - Soru 8 (Kismi Turev)",
+    soru: "h ve g turevlenebilir fonksiyonlar; f(x, y) = h(x)*y^2 + g(y)*x^2 biciminde tanimlaniyor. fx(0, 1) = 5 ve fy(0, 1) = -2 olduguna gore (x + 1)*h(x) carpiminin x = 0 noktasindaki turevi kactir?",
+    siklar: ["A) 4", "B) 5", "C) 6", "D) 7", "E) 8"],
+    cevap: 0,
+    cozum: "10 SN TAKTIK: fx(x,y) = h'(x)y^2 + 2xg(y) => fx(0,1) = h'(0) = 5. fy(x,y) = 2yh(x) + g'(y)x^2 => fy(0,1) = 2h(0) = -2 => h(0) = -1. Carpim turevi: 1*h(0) + (0+1)*h'(0) = -1 + 5 = 4."
+  },
+  {
+    id: 109, exam: "OABT", yil: "2026", konu: "Analiz",
+    baslik: "2026 OABT Ilkmat - Soru 9 (Turev ve Teget)",
+    soru: "Gercel sayilar uzerinde turevlenebilir f fonksiyonunun grafigi g(x) = |2x - 6| fonksiyonuna (1, f(1)) ve (4, f(4)) noktalarinda tegettir. Buna gore (f o f)'(1) degeri kactir?",
+    siklar: ["A) -6", "B) -4", "C) 0", "D) 2", "E) 8"],
+    cevap: 1,
+    cozum: "10 SN TAKTIK: x=1 < 3 icin g(x) = 6 - 2x => f(1) = g(1) = 4 ve f'(1) = g'(1) = -2. x=4 > 3 icin g(x) = 2x - 6 => f'(4) = g'(4) = 2. Zincir kurali: f'(f(1)) * f'(1) = f'(4) * f'(1) = 2 * (-2) = -4."
+  },
+  {
+    id: 110, exam: "OABT", yil: "2026", konu: "Analiz",
+    baslik: "2026 OABT Ilkmat - Soru 10 (Sureklilik)",
+    soru: "x > -2 icin f(x) = (2x^2 + ax + 2) / (x + 2) ve x <= -2 icin f(x) = bx^3 + 5 biciminde tanimlanan f fonksiyonu surekli olduguna gore a + b toplami kactir?",
+    siklar: ["A) 5", "B) 6", "C) 7", "D) 8", "E) 9"],
+    cevap: 1,
+    cozum: "10 SN TAKTIK: Sagdan limitin sonlu olmasi icin pay x = -2'de sifir olmali: 2(4) - 2a + 2 = 0 => a = 5. L'Hopital ile sagdan limit: lim(x->-2+) (4x + 5) = -3. Soldan deger: -8b + 5 = -3 => b = 1. Toplam a + b = 5 + 1 = 6."
+  },
+  {
+    id: 111, exam: "OABT", yil: "2026", konu: "Analiz",
+    baslik: "2026 OABT Ilkmat - Soru 11 (Maksimum-Minimum)",
+    soru: "Taban ayrit uzunluklari 4 ve 6 birim olan dikdortgenler prizmasi bicimindeki dolap, odanin duvarlarina bitisik yerlestirilmistir. Duvarlara ve dolabin kosesine degen dogrusal ipin ayirdigi iki ucgensel bolgenin alanlari toplami en kucuk oldugunda bu alanlar toplami kac birimkaredir?",
+    siklar: ["A) 10", "B) 12", "C) 18", "D) 20", "E) 24"],
+    cevap: 4,
+    cozum: "10 SN TAKTIK: Klasik merdiven/kose teoremi! Boyali iki ucgenin alanlari toplaminin minimum olmasi icin ip dolabin kosesinde iki esit parcaya bolunmelidir. Bu durumda ucgenlerin taban ve yukseklikleri dolabin kenarlarina esit olur: Alanlar = (6*4)/2 + (4*6)/2 = 12 + 12 = 24."
+  },
+  {
+    id: 112, exam: "OABT", yil: "2026", konu: "Analiz",
+    baslik: "2026 OABT Ilkmat - Soru 12 (Artan-Azalan Fonksiyon)",
+    soru: "f(x) = ax^3 + bx^2 + cx fonksiyonunun grafigi (1, 11) noktasindan gecmekte, (-sonsuz, -1) ve (3, sonsuz) araliklarinda azalan, (-1, 3) araliginda artandir. Buna gore f(-1) kactir?",
+    siklar: ["A) -5", "B) -6", "C) -7", "D) -8", "E) -9"],
+    cevap: 0,
+    cozum: "10 SN TAKTIK: Turevin kokleri -1 ve 3, bas katsayi negatif: f'(x) = 3a(x + 1)(x - 3) = 3ax^2 - 6ax - 9a. Buradan b = -3a ve c = -9a. f(1) = a + b + c = a - 3a - 9a = -11a = 11 => a = -1. O halde b = 3, c = 9. f(-1) = -a + b - c = 1 + 3 - 9 = -5."
+  },
+  {
+    id: 113, exam: "OABT", yil: "2026", konu: "Analiz",
+    baslik: "2026 OABT Ilkmat - Soru 13 (Belirli Integral)",
+    soru: "Integral (2'den e+1'e) [(2x^2 + ax) / (x - 1)] dx = e^2 + 3e - 3 esitligi saglaniyor. Buna gore a kactir?",
+    siklar: ["A) e", "B) 1", "C) 0", "D) -1", "E) -e"],
+    cevap: 3,
+    cozum: "10 SN TAKTIK: Polinom bolmesi yap: (2x^2 + ax) / (x - 1) = 2x + (a + 2) + (a + 2)/(x - 1). Integrali [x^2 + (a + 2)x + (a + 2)ln|x - 1|] (2'den e+1'e). Ust sinir - alt sinir: [(e+1)^2 - 4] + (a+2)(e - 1) + (a+2)*1 = e^2 + 2e - 3 + (a+2)e = e^2 + 3e - 3 => a + 2 = 1 => a = -1."
+  },
+  {
+    id: 114, exam: "OABT", yil: "2026", konu: "Analiz",
+    baslik: "2026 OABT Ilkmat - Soru 14 (Integral Degisken Degistirme)",
+    soru: "[0, 3] araliginda tanimli surekli f fonksiyonu icin Integral (0'dan 3'e) f(x) dx = 2 oldugu biliniyor. Buna gore Integral (0'dan 1'e) x * f(3x^2) dx integralinin degeri kactir?",
+    siklar: ["A) 1/2", "B) 1/3", "C) 2/3", "D) 1/4", "E) 3/4"],
+    cevap: 1,
+    cozum: "10 SN TAKTIK: u = 3x^2 => du = 6x dx => x dx = du/6. Sinirlar: x=0 iken u=0, x=1 iken u=3. Integral = (1/6) * Integral (0'dan 3'e) f(u) du = (1/6) * 2 = 1/3."
+  },
+  {
+    id: 115, exam: "OABT", yil: "2026", konu: "Analiz",
+    baslik: "2026 OABT Ilkmat - Soru 15 (Integralde Alan)",
+    soru: "Dik koordinat duzleminde y = 3x^2 ve y = 2x^3 egrileri arasinda kalan kapali sinirli bolgenin alani kac birimkaredir?",
+    siklar: ["A) 13/16", "B) 27/32", "C) 7/8", "D) 29/32", "E) 15/16"],
+    cevap: 1,
+    cozum: "10 SN TAKTIK: Kesisim noktalari: 3x^2 = 2x^3 => x = 0 ve x = 3/2. [0, 3/2] araliginda 3x^2 >= 2x^3. Alan = Integral (0'dan 3/2'ye) (3x^2 - 2x^3) dx = [x^3 - x^4/2] (0'dan 3/2'ye) = 27/8 - 81/32 = (108 - 81)/32 = 27/32."
+  },
+
     id: 106, exam: "OABT", yil: "2026", konu: "Analiz",
     baslik: "2026 OABT Ilkmat - Soru 6 (Trigonometri)",
     soru: "0 < x < pi/2 olmak uzere (sin(x) - 2sin^3(x)) / [sin(2x) * cos(x)] = 1/4 denklemini saglayan x gercel sayisi icin sin(2x) degeri kactir?",
