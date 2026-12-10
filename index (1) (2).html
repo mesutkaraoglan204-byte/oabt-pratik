@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OABT Ilkmat 10 Sn Pratik</title>
+<style>
+  body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f8fafc; padding-bottom: 90px; }
+  header { position: sticky; top: 0; z-index: 50; background: #0f172a; border-bottom: 1px solid #334155; padding: 10px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .brand { font-weight: bold; color: #38bdf8; font-size: 15px; }
+  .timer { background: #1e293b; padding: 5px 8px; border-radius: 8px; border: 1px solid #334155; font-size: 13px; font-weight: bold; }
+  .timer button { background: #38bdf8; color: #0f172a; border: none; border-radius: 5px; padding: 4px 8px; font-weight: bold; margin-left: 4px; }
+  .tabs { display: flex; gap: 5px; overflow-x: auto; }
+  .tab { flex: 1; background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 8px; border-radius: 8px; font-weight: bold; font-size: 12px; }
+  .tab.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+  .wrap { max-width: 800px; margin: 0 auto; padding: 12px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .filters { display: flex; gap: 8px; margin-bottom: 10px; }
+  select { flex: 1; background: #1e293b; color: #fff; border: 1px solid #334155; padding: 10px; border-radius: 8px; font-size: 13px; }
+  .opt { display: block; width: 100%; text-align: left; background: #0b1220; color: #f8fafc; border: 1px solid #334155; padding: 10px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+  .opt.ok { background: #14532d; border-color: #22c55e; color: #bbf7d0; font-weight: bold; }
+  .opt.no { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
+  .btn-fast { background: #22c55e; color: #052e16; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 13px; }
+  .btn-sec { background: #0b1220; color: #f8fafc; border: 1px solid #334155; padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-left: 5px; }
+  .sol { display: none; margin-top: 10px; background: #0b1220; border-left: 4px solid #22c55e; padding: 10px; border-radius: 8px; font-size: 13.5px; line-height: 1.5; white-space: pre-line; }
+  .sol.show { display: block; }
+  .fab { position: fixed; bottom: 16px; right: 16px; z-index: 60; background: #38bdf8; color: #0f172a; border: none; padding: 12px 16px; border-radius: 99px; font-weight: bold; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  .pad { display: none; position: fixed; bottom: 0; left: 0; right: 0; height: 46vh; background: #fff; z-index: 70; border-top: 3px solid #38bdf8; flex-direction: column; }
+  .pad.show { display: flex; }
+  .pad-bar { background: #1e293b; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; }
+  .pad-bar button { background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+  canvas { flex: 1; width: 100%; height: 100%; touch-action: none; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 16px 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="brand">10 Sn OABT Pratik</div>
+    <div class="timer">
+      <span id="tDisp">90:00</span>
+      <button type="button" onclick="toggleTimer()">Baslat</button>
+      <button type="button" onclick="resetTimer()" style="background:#334155;color:#fff;">Sifirla</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button type="button" class="tab active" id="tab-OABT" onclick="setExam('OABT', this)">OABT Ilkmat</button>
+    <button type="button" class="tab" id="tab-TYT" onclick="setExam('TYT', this)">TYT Mat</button>
+    <button type="button" class="tab" id="tab-AYT" onclick="setExam('AYT', this)">AYT Mat</button>
+    <button type="button" class="tab" id="tab-DIGER" onclick="setExam('DIGER', this)">Diger</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+    <span style="font-size:13px;font-weight:bold;">Haftalik 3 Deneme:</span>
+    <div>
+      <button type="button" class="btn-sec" id="d1" onclick="toggleDeneme('d1')">1. Deneme</button>
+      <button type="button" class="btn-sec" id="d2" onclick="toggleDeneme('d2')">2. Deneme</button>
+      <button type="button" class="btn-sec" id="d3" onclick="toggleDeneme('d3')">3. Deneme</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <select id="selKonu" onchange="render()">
+      <option value="ALL">Tum Konular</option>
+      <option value="Istatistik ve Olasilik">Istatistik ve Olasilik</option>
+      <option value="Analiz">Analiz (Limit-Turev-Integral)</option>
+      <option value="Lineer Cebir">Lineer Cebir</option>
+      <option value="Geometri">Geometri ve Analitik</option>
+    </select>
+    <select id="selYil" onchange="render()">
+      <option value="ALL">Tum Yillar (2013-2026)</option>
+      <option value="2026">2026 Cikmis Sorular</option>
+      <option value="2025">2025 Cikmis Sorular</option>
+      <option value="2024">2024</option>
+      <option value="2023">2023</option>
+    </select>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<button type="button" class="fab" onclick="togglePad()">Cozum Tahtasi</button>
+
+<div class="pad" id="padBox">
+  <div class="pad-bar">
+    <div>
+      <button type="button" onclick="setPen('#0f172a', 2.5)">Siyah</button>
+      <button type="button" onclick="setPen('#0284c7', 2.5)">Mavi</button>
+      <button type="button" onclick="setPen('#dc2626', 2.5)">Kirmizi</button>
+      <button type="button" onclick="setPen('#ffffff', 18)">Silgi</button>
+    </div>
+    <div>
+      <button type="button" onclick="clearPad()">Temizle</button>
+      <button type="button" onclick="togglePad()" style="background:#ef4444;">Kapat</button>
+    </div>
+  </div>
+  <canvas id="cv"></canvas>
+</div>
+
+<script>
+var DATA = [
+  {
+    id: 1, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik",
+    baslik: "2026 OABT Ilkmat - Soru 33 (Medyan)",
+    soru: "{7, 9, 11, 13, 15, 17, 19, 21} kumesinden rastgele 2 eleman secilip {4, 6, 10, 16, 20, 22} grubuna eklendiginde medyanin degismeme olasiligi kactir?",
+    siklar: ["A) 1/3", "B) 1/4", "C) 1/5", "D) 1/6", "E) 1/7"],
+    cevap: 1,
+    cozum: "10 SN TAKTIK: Baslangic medyani (10+16)/2 = 13. Yeni 8 terimli dizide ortadaki iki terimin toplami 26 kalmali.
+1) Distan ekle: 10'dan kucuk {7,9} (2 adet) ve 16'dan buyuk {17,19,21} (3 adet) -> 2x3 = 6 durum.
+2) Icten ekle: Toplami 26 olan {11,15} ikilisi -> 1 durum.
+Olasilik: (6+1) / C(8,2) = 7/28 = 1/4."
+  },
+  {
+    id: 2, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik",
+    baslik: "2026 OABT Ilkmat - Soru 34 (Mod-Medyan)",
+    soru: "Kucukten buyuge sirali 1, 4, 4, 7, a, 8, 8, b veri grubunun aritmetik ortalamasi ve medyani esittir. Tek mod olduguna gore b/a kactir?",
+    siklar: ["A) 9/7", "B) 9/8", "C) 5/4", "D) 15/7", "E) 5/2"],
+    cevap: 4,
+    cozum: "10 SN TAKTIK: Tek mod icin 4 veya 8'den biri 3 kez tekrar etmeli. 7 <= a <= 8 oldugundan a = 8'dir. Medyan (7+8)/2 = 7.5 -> Toplam = 8 x 7.5 = 60. Mevcut toplam 40 + b = 60 => b = 20. Oran: 20/8 = 5/2."
+  },
+  {
+    id: 3, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik",
+    baslik: "2026 OABT Ilkmat - Soru 35 (Medyan)",
+    soru: "Birbirinden farkli pozitif tam sayilardan olusan {8, k, 20, 12, 4} ve {20, 5, k, 11, 8} veri gruplarinin medyanlari esitse k'nin alabilecegi degerler toplami kactir?",
+    siklar: ["A) 38", "B) 42", "C) 47", "D) 49", "E) 51"],
+    cevap: 0,
+    cozum: "10 SN TAKTIK: 5 terimli dizide medyan tam ortadaki 3. terimdir.
+1) Ortada k bulusursa: 8 < k < 12 ve 8 < k < 11 kesisimi -> k = 9, 10.
+2) Alt sinirda 8 bulusursa: k <= 8 olmali. Farkli pozitif tam sayilar oldugu icin 4, 5, 8 haric -> k = 1, 2, 3, 6, 7.
+Toplam: 1+2+3+6+7+9+10 = 38."
+  },
+  {
+    id: 4, exam: "OABT", yil: "2026", konu: "Analiz",
+    baslik: "2026 OABT Ilkmat - Soru 7 (Limit)",
+    soru: "lim (x->0) (arcsin x - x) / x^3 limitinin degeri kactir?",
+    siklar: ["A) 1/6", "B) 1/3", "C) 1/2", "D) 0", "E) 1"],
+    cevap: 0,
+    cozum: "10 SN TAKTIK: Taylor acilimi: arcsin(x) = x + x^3/6 + ... Paydan x cikinca x^3/6 kalir. Paydadaki x^3 ile sadelesince cevap dogrudan 1/6'dir."
+  },
+  {
+    id: 5, exam: "OABT", yil: "2026", konu: "Analiz",
+    baslik: "2026 OABT Ilkmat - Soru 14 (Integral)",
+    soru: "Integral 0'dan 3'e f(x)dx = 2 ise, Integral 0'dan 1'e x.f(3x^2)dx degeri kactir?",
+    siklar: ["A) 1/2", "B) 1/3", "C) 2/3", "D) 1/4", "E) 3/4"],
+    cevap: 1,
+    cozum: "10 SN TAKTIK: Icerideki 3x^2'nin turevi 6x'tir. Disarida x var, yani 1/6 carpani gelir. Sinirlar [0,3] araligini tam verir. Sonuc: (1/6) x 2 = 1/3."
+  },
+  {
+    id: 6, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
+    baslik: "2026 OABT Ilkmat - Soru 28 (Ozvektor)",
+    soru: "A = [[a+2, -a], [1, 1]] matrisinin herhangi iki ozvektoru lineer bagimli ise det(A) + iz(A) toplami kactir?",
+    siklar: ["A) 8", "B) 11", "C) 14", "D) 17", "E) 20"],
+    cevap: 0,
+    cozum: "10 SN TAKTIK: Ozvektorler bagimliysa cakik kok vardir: iz(A)^2 - 4.det(A) = 0. iz(A)=a+3, det(A)=2a+2. (a+3)^2 - 4(2a+2) = (a-1)^2 = 0 => a=1. det(A)+iz(A) = 4+4 = 8."
+  },
+  {
+    id: 7, exam: "OABT", yil: "2026", konu: "Geometri",
+    baslik: "2026 OABT Ilkmat - Soru 46 (Uzay Analitik)",
+    soru: "d: (x-1)/(a+b) = (y-2)/(ab) = (z-3)/(a-b) dogrusu 4x + 5(ab)y + 6z = 7 duzlemine dik ise a/b kactir?",
+    siklar: ["A) -2", "B) -3", "C) -4", "D) -5", "E) -6"],
+    cevap: 3,
+    cozum: "10 SN TAKTIK: Dogru duzleme dikse dogrultman ile normal orantilidir: (a+b)/4 = (a-b)/6 => 6a+6b = 4a-4b => 2a = -10b => a/b = -5."
+  },
+  {
+    id: 8, exam: "OABT", yil: "2025", konu: "Analiz",
+    baslik: "2025 OABT Ilkmat - Soru 7 (Limit)",
+    soru: "lim (x->sonsuz) (x.kok(9x^2 + 1) - 3x^2) limitinin degeri kactir?",
+    siklar: ["A) 1/2", "B) 1/3", "C) 1/4", "D) 1/5", "E) 1/6"],
+    cevap: 4,
+    cozum: "10 SN TAKTIK: kok(9x^2+1) yaklasik 3x + 1/(6x) dir. x ile carpilinca 3x^2 + 1/6 olur. 3x^2 cikinca cevap dogrudan 1/6'dir."
+  }
+];
+
+var curExam = "OABT";
+
+function setExam(ex, btn) {
+  curExam = ex;
+  var all = document.querySelectorAll(".tab");
+  for (var i = 0; i < all.length; i++) all[i].className = "tab";
+  btn.className = "tab active";
+  render();
+}
+
+function toggleDeneme(id) {
+  var el = document.getElementById(id);
+  if (el.style.background === "rgb(20, 83, 45)") {
+    el.style.background = "#0b1220";
+    el.style.borderColor = "#334155";
+  } else {
+    el.style.background = "#14532d";
+    el.style.borderColor = "#22c55e";
+  }
+}
+
+function render() {
+  var kVal = document.getElementById("selKonu").value;
+  var yVal = document.getElementById("selYil").value;
+  var box = document.getElementById("list");
+  var html = "";
+  var count = 0;
+
+  for (var i = 0; i < DATA.length; i++) {
+    var q = DATA[i];
+    if (q.exam !== curExam) continue;
+    if (kVal !== "ALL" && q.konu !== kVal) continue;
+    if (yVal !== "ALL" && q.yil !== yVal) continue;
+    count++;
+
+    html += '<div class="card">';
+    html += '<div style="font-size:12px;color:#38bdf8;font-weight:bold;margin-bottom:6px;">' + q.baslik + ' (' + q.konu + ')</div>';
+    html += '<div style="font-size:15px;line-height:1.5;margin-bottom:10px;">' + q.soru + '</div>';
+    for (var s = 0; s < q.siklar.length; s++) {
+      html += '<button type="button" class="opt" id="opt_' + q.id + '_' + s + '" onclick="checkOpt(' + q.id + ',' + s + ',' + q.cevap + ')">' + q.siklar[s] + '</button>';
+    }
+    html += '<button type="button" class="btn-fast" onclick="toggleSol(' + q.id + ')">10 Saniyede Coz</button>';
+    html += '<div class="sol" id="sol_' + q.id + '">' + q.cozum + '</div>';
+    html += '</div>';
+  }
+
+  if (count === 0) {
+    html = '<div class="card" style="text-align:center;color:#94a3b8;">Bu secim icin henuz soru yuklenmedi.</div>';
+  }
+  box.innerHTML = html;
+}
+
+function checkOpt(qid, chosen, correct) {
+  for (var i = 0; i < 5; i++) {
+    var b = document.getElementById("opt_" + qid + "_" + i);
+    if (!b) continue;
+    b.className = "opt";
+    if (i === correct) b.className = "opt ok";
+    else if (i === chosen) b.className = "opt no";
+  }
+  document.getElementById("sol_" + qid).className = "sol show";
+}
+
+function toggleSol(qid) {
+  var el = document.getElementById("sol_" + qid);
+  el.className = (el.className === "sol show") ? "sol" : "sol show";
+}
+
+var sec = 5400, iv = null;
+function toggleTimer() {
+  if (iv) { clearInterval(iv); iv = null; }
+  else {
+    iv = setInterval(function() {
+      if (sec > 0) {
+        sec--;
+        var m = Math.floor(sec / 60), s = sec % 60;
+        document.getElementById("tDisp").innerHTML = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+    }, 1000);
+  }
+}
+function resetTimer() {
+  clearInterval(iv); iv = null; sec = 5400;
+  document.getElementById("tDisp").innerHTML = "90:00";
+}
+
+var cv = document.getElementById("cv"), ctx = cv.getContext("2d"), draw = false, pColor = "#0f172a", pSize = 2.5;
+function togglePad() {
+  var p = document.getElementById("padBox");
+  if (p.className === "pad show") { p.className = "pad"; }
+  else {
+    p.className = "pad show";
+    cv.width = cv.offsetWidth;
+    cv.height = cv.offsetHeight;
+    ctx.lineCap = "round";
+  }
+}
+function setPen(c, w) { pColor = c; pSize = w; }
+function clearPad() { ctx.clearRect(0, 0, cv.width, cv.height); }
+function pos(e) {
+  var r = cv.getBoundingClientRect();
+  var t = e.touches ? e.touches[0] : e;
+  return { x: t.clientX - r.left, y: t.clientY - r.top };
+}
+cv.onmousedown = cv.ontouchstart = function(e) {
+  draw = true;
+  var p = pos(e);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+};
+cv.onmousemove = cv.ontouchmove = function(e) {
+  if (!draw) return;
+  if (e.preventDefault) e.preventDefault();
+  var p = pos(e);
+  ctx.strokeStyle = pColor;
+  ctx.lineWidth = pSize;
+  ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+};
+cv.onmouseup = cv.ontouchend = function() { draw = false; };
+
+render();
+</script>
+</body>
+</html>
