@@ -10,31 +10,31 @@
   .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .brand { font-weight: bold; color: #38bdf8; font-size: 15px; }
   .timer { background: #1e293b; padding: 5px 8px; border-radius: 8px; border: 1px solid #334155; font-size: 13px; font-weight: bold; }
-  .timer button { background: #38bdf8; color: #0f172a; border: none; border-radius: 5px; padding: 4px 8px; font-weight: bold; margin-left: 4px; }
+  .timer button { background: #38bdf8; color: #0f172a; border: none; border-radius: 5px; padding: 4px 8px; font-weight: bold; margin-left: 4px; cursor: pointer; }
   .tabs { display: flex; gap: 5px; overflow-x: auto; }
-  .tab { flex: 1; background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 8px; border-radius: 8px; font-weight: bold; font-size: 12px; }
+  .tab { flex: 1; background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 8px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; }
   .tab.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
   .wrap { max-width: 800px; margin: 0 auto; padding: 12px; }
   .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
   .filters { display: flex; gap: 8px; margin-bottom: 10px; }
   select { flex: 1; background: #1e293b; color: #fff; border: 1px solid #334155; padding: 10px; border-radius: 8px; font-size: 13px; }
-  .opt { display: block; width: 100%; text-align: left; background: #0b1220; color: #f8fafc; border: 1px solid #334155; padding: 10px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+  .opt { display: block; width: 100%; text-align: left; background: #0f172a; color: #f8fafc; border: 1px solid #334155; padding: 10px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; cursor: pointer; }
   .opt.ok { background: #14532d; border-color: #22c55e; color: #bbf7d0; font-weight: bold; }
   .opt.no { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
-  .btn-fast { background: #22c55e; color: #052e16; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 13px; }
-  .btn-sec { background: #0b1220; color: #f8fafc; border: 1px solid #334155; padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-left: 5px; }
-  .sol { display: none; margin-top: 10px; background: #0b1220; border-left: 4px solid #22c55e; padding: 10px; border-radius: 8px; font-size: 13.5px; line-height: 1.5; white-space: pre-line; }
+  .btn-fast { background: #22c55e; color: #052e16; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 13px; margin-top: 4px; cursor: pointer; }
+  .btn-sec { background: #0b1220; color: #f8fafc; border: 1px solid #334155; padding: 8px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+  .btn-sec.active { background: #38bdf8; color: #0f172a; font-weight: bold; }
+  .sol { display: none; margin-top: 10px; background: #0b1220; border-left: 4px solid #22c55e; padding: 10px; border-radius: 6px; font-size: 13px; line-height: 1.5; color: #cbd5e1; }
   .sol.show { display: block; }
-  .fab { position: fixed; bottom: 16px; right: 16px; z-index: 60; background: #38bdf8; color: #0f172a; border: none; padding: 12px 16px; border-radius: 99px; font-weight: bold; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
-  .pad { display: none; position: fixed; bottom: 0; left: 0; right: 0; height: 46vh; background: #fff; z-index: 70; border-top: 3px solid #38bdf8; flex-direction: column; }
+  .fab { position: fixed; bottom: 16px; right: 16px; z-index: 60; background: #38bdf8; color: #0f172a; border: none; padding: 12px 16px; border-radius: 99px; font-weight: bold; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); cursor: pointer; }
+  .pad { display: none; position: fixed; bottom: 0; left: 0; right: 0; height: 46vh; background: #ffffff; z-index: 70; border-top: 3px solid #38bdf8; flex-direction: column; }
   .pad.show { display: flex; }
-  .pad-bar { background: #1e293b; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; }
-  .pad-bar button { background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
-  canvas { flex: 1; width: 100%; height: 100%; touch-action: none; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 16px 16px; }
+  .pad-bar { background: #1e293b; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; }
+  .pad-bar button { background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; margin-left: 4px; cursor: pointer; }
+  canvas { flex: 1; width: 100%; height: 100%; touch-action: none; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 18px 18px; }
 </style>
 </head>
 <body>
-
 <header>
   <div class="top">
     <div class="brand">10 Sn OABT Pratik</div>
@@ -51,10 +51,8 @@
     <button type="button" class="tab" id="tab-DIGER" onclick="setExam('DIGER', this)">Diger</button>
   </div>
 </header>
-
 <div class="wrap">
   <div id="errBox" style="display:none;background:#7f1d1d;color:#fecaca;padding:10px;border-radius:8px;margin-bottom:10px;font-size:13px;"></div>
-
   <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
     <span style="font-size:13px;font-weight:bold;">Haftalik 3 Deneme:</span>
     <div>
@@ -63,7 +61,6 @@
       <button type="button" class="btn-sec" id="d3" onclick="toggleDeneme('d3')">3. Deneme</button>
     </div>
   </div>
-
   <div class="filters">
     <select id="selKonu" onchange="render()">
       <option value="ALL">Tum Konular</option>
@@ -74,572 +71,111 @@
     </select>
     <select id="selYil" onchange="render()">
       <option value="ALL">Tum Yillar (2013-2026)</option>
-      <option value="2026">2026 Cikmis Sorular</option>
+      <option value="2026">2026 Cikmis Sorular (50 Soru)</option>
       <option value="2025">2025 Cikmis Sorular</option>
-      <option value="2024">2024</option>
-      <option value="2023">2023</option>
     </select>
   </div>
-
-  <div id="list"></div>
+  <div id="qList"></div>
 </div>
-
 <button type="button" class="fab" onclick="togglePad()">Cozum Tahtasi</button>
-
 <div class="pad" id="padBox">
   <div class="pad-bar">
+    <span style="font-size:13px;font-weight:bold;color:#38bdf8;">Kalem & Karalama</span>
     <div>
       <button type="button" onclick="setPen('#0f172a', 2.5)">Siyah</button>
-      <button type="button" onclick="setPen('#0284c7', 2.5)">Mavi</button>
-      <button type="button" onclick="setPen('#dc2626', 2.5)">Kirmizi</button>
-      <button type="button" onclick="setPen('#ffffff', 18)">Silgi</button>
-    </div>
-    <div>
-      <button type="button" onclick="clearPad()">Temizle</button>
-      <button type="button" onclick="togglePad()" style="background:#ef4444;">Kapat</button>
+      <button type="button" onclick="setPen('#2563eb', 2.5)">Mavi</button>
+      <button type="button" onclick="setPen('#ef4444', 2.5)">Kirmizi</button>
+      <button type="button" onclick="setPen('#ffffff', 22)">Silgi</button>
+      <button type="button" onclick="clearPad()" style="background:#dc2626;">Temizle</button>
+      <button type="button" onclick="togglePad()" style="background:#38bdf8;color:#0f172a;font-weight:bold;">Kapat</button>
     </div>
   </div>
   <canvas id="cv"></canvas>
 </div>
-
 <script>
 window.onerror = function(msg, url, line) {
-  var eb = document.getElementById("errBox");
-  if (eb) {
-    eb.style.display = "block";
-    eb.innerHTML = "JS Hatasi: " + msg + " (Satir: " + line + ")";
-  }
+  var b = document.getElementById("errBox");
+  if (b) { b.style.display = "block"; b.innerHTML = "JS Hatasi: " + msg + " (Satir: " + line + ")"; }
 };
-
 var DATA = [
-    // --- 2026 ÖABT İLKMAT (1 - 15. SORULAR) ---
-  {
-    id: 101, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 1 (Esitsizlik)",
-    soru: "(9 - 7x) / [(x - 2)(x + 1)] <= -1 esitsizligini saglayan x tam sayilarinin toplami kactir?",
-    siklar: ["A) 18", "B) 20", "C) 22", "D) 24", "E) 26"],
-    cevap: 4,
-    cozum: "10 SN TAKTIK: -1'i sola atip payda esitle: (x^2 - 8x + 7) / [(x - 2)(x + 1)] = (x - 1)(x - 7) / [(x - 2)(x + 1)] <= 0. Kokler: -1, 1, 2, 7. Negatif araliklar: (-1, 1] ve (2, 7]. Tam sayilar: 0, 1, 3, 4, 5, 6, 7. Toplam = 26."
-  },
-  {
-    id: 102, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 2 (Parabol ve Dogru)",
-    soru: "a ve b gercel sayilar olmak uzere y = x^2 - 2x ve y = -x^2 + 4x - 3 parabollerinin tepe noktalarindan gecen dogrunun y = ax + b oldugu biliniyor. Buna gore a^2 + b^2 toplami kactir?",
-    siklar: ["A) 2", "B) 5", "C) 8", "D) 10", "E) 13"],
-    cevap: 4,
-    cozum: "10 SN TAKTIK: Tepe noktalari T1(1, -1) ve T2(2, 1). Egim a = (1 - (-1)) / (2 - 1) = 2. y = 2x + b denkleminde (2, 1) yazarsak b = -3. a^2 + b^2 = 4 + 9 = 13."
-  },
-  {
-    id: 103, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 3 (Kumeler ve Fonksiyon)",
-    soru: "a, b, c, d birbirinden farkli pozitif tam sayilar; A = {-1, 0, 1, a, b} ve B = {0, 4, c, d}, b elemani (A kesisim B). f: A -> B, f(x) = x^2 fonksiyonu tanimlaniyor. Buna gore c + d - a kactir?",
-    siklar: ["A) 13", "B) 14", "C) 15", "D) 16", "E) 17"],
-    cevap: 2,
-    cozum: "10 SN TAKTIK: f(-1) = 1 elemani B olmalidir, yani c = 1. b elemani (A kesisim B) ve farkli pozitif tam sayi oldugundan b = 4 olur. f(4) = 16 elemani B => d = 16. f(a) = a^2 elemani B ve a farkli pozitif tam sayi => a = 2 (a^2 = 4). c + d - a = 1 + 16 - 2 = 15."
-  },
-  {
-    id: 104, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
-    baslik: "2026 OABT Ilkmat - Soru 4 (Karmasik Sayilar)",
-    soru: "a ve b gercel sayilar olmak uzere karmasik sayilarda (3 + ai) / (bi) = -4 - i esitligi saglanmaktadir. Buna gore a - b farki kactir?",
-    siklar: ["A) -15", "B) -12", "C) -10", "D) -8", "E) -6"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: Icler dislar yap: 3 + ai = (-4 - i)(bi) = -4bi - bi^2 = b - 4bi. Reel ve sanal kisimlari esitle: b = 3 ve a = -4b = -12. a - b = -12 - 3 = -15."
-  },
-  {
-    id: 105, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 5 (Logaritma)",
-    soru: "a ve b pozitif gercel sayilari icin ln(a) + ln(b) = ln(a + b) ve ln(a) + 2ln(b) = ln(9a + 9b) esitlikleri saglanmaktadir. Buna gore a kactir?",
-    siklar: ["A) 3/2", "B) 4/3", "C) 9/8", "D) 10/9", "E) 12/11"],
-    cevap: 2,
-    cozum: "10 SN TAKTIK: Ilk denklemden a*b = a + b. Ikinci denklemden a*b^2 = 9(a + b) = 9ab => b = 9. Ilk denklemde yerine yaz: 9a = a + 9 => 8a = 9 => a = 9/8."
-  },
-  {
-        id: 106, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 6 (Trigonometri)",
-    soru: "0 < x < pi/2 olmak uzere (sin(x) - 2sin^3(x)) / [sin(2x) * cos(x)] = 1/4 denklemini saglayan x gercel sayisi icin sin(2x) degeri kactir?",
-    siklar: ["A) sqrt(2)/3", "B) 2*sqrt(2)/3", "C) sqrt(2)/4", "D) 3*sqrt(2)/4", "E) sqrt(6)/6"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Pay = sin(x)(1 - 2sin^2(x)) = sin(x)cos(2x). Payda = 2sin(x)cos^2(x). Sadelestir: cos(2x) / (2cos^2(x)) = 1/4 => 2cos(2x) = cos^2(x) = (1 + cos(2x))/2 => 3cos(2x) = 1 => cos(2x) = 1/3. Dik ucgenden sin(2x) = 2*sqrt(2)/3."
-  },
-  {
-    id: 107, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 7 (Limit)",
-    soru: "lim (x->0) (arcsin x - x) / x^3 limitinin degeri kactir?",
-    siklar: ["A) 1/6", "B) 1/3", "C) 1/2", "D) 0", "E) 1"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: Taylor acilimi: arcsin(x) = x + x^3/6 + ... Paydan x cikinca x^3/6 kalir. Paydadaki x^3 ile sadelestiginde sonuc 1/6."
-  },
-  {
-    id: 108, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 8 (Kismi Turev)",
-    soru: "h ve g turevlenebilir fonksiyonlar; f(x, y) = h(x)*y^2 + g(y)*x^2 biciminde tanimlaniyor. fx(0, 1) = 5 ve fy(0, 1) = -2 olduguna gore (x + 1)*h(x) carpiminin x = 0 noktasindaki turevi kactir?",
-    siklar: ["A) 4", "B) 5", "C) 6", "D) 7", "E) 8"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: fx(x,y) = h'(x)y^2 + 2xg(y) => fx(0,1) = h'(0) = 5. fy(x,y) = 2yh(x) + g'(y)x^2 => fy(0,1) = 2h(0) = -2 => h(0) = -1. Carpim turevi: 1*h(0) + (0+1)*h'(0) = -1 + 5 = 4."
-  },
-  {
-    id: 109, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 9 (Turev ve Teget)",
-    soru: "Gercel sayilar uzerinde turevlenebilir f fonksiyonunun grafigi g(x) = |2x - 6| fonksiyonuna (1, f(1)) ve (4, f(4)) noktalarinda tegettir. Buna gore (f o f)'(1) degeri kactir?",
-    siklar: ["A) -6", "B) -4", "C) 0", "D) 2", "E) 8"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: x=1 < 3 icin g(x) = 6 - 2x => f(1) = g(1) = 4 ve f'(1) = g'(1) = -2. x=4 > 3 icin g(x) = 2x - 6 => f'(4) = g'(4) = 2. Zincir kurali: f'(f(1)) * f'(1) = f'(4) * f'(1) = 2 * (-2) = -4."
-  },
-  {
-    id: 110, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 10 (Sureklilik)",
-    soru: "x > -2 icin f(x) = (2x^2 + ax + 2) / (x + 2) ve x <= -2 icin f(x) = bx^3 + 5 biciminde tanimlanan f fonksiyonu surekli olduguna gore a + b toplami kactir?",
-    siklar: ["A) 5", "B) 6", "C) 7", "D) 8", "E) 9"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Sagdan limitin sonlu olmasi icin pay x = -2'de sifir olmali: 2(4) - 2a + 2 = 0 => a = 5. L'Hopital ile sagdan limit: lim(x->-2+) (4x + 5) = -3. Soldan deger: -8b + 5 = -3 => b = 1. Toplam a + b = 5 + 1 = 6."
-  },
-  {
-    id: 111, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 11 (Maksimum-Minimum)",
-    soru: "Taban ayrit uzunluklari 4 ve 6 birim olan dikdortgenler prizmasi bicimindeki dolap, odanin duvarlarina bitisik yerlestirilmistir. Duvarlara ve dolabin kosesine degen dogrusal ipin ayirdigi iki ucgensel bolgenin alanlari toplami en kucuk oldugunda bu alanlar toplami kac birimkaredir?",
-    siklar: ["A) 10", "B) 12", "C) 18", "D) 20", "E) 24"],
-    cevap: 4,
-    cozum: "10 SN TAKTIK: Klasik merdiven/kose teoremi! Boyali iki ucgenin alanlari toplaminin minimum olmasi icin ip dolabin kosesinde iki esit parcaya bolunmelidir. Bu durumda ucgenlerin taban ve yukseklikleri dolabin kenarlarina esit olur: Alanlar = (6*4)/2 + (4*6)/2 = 12 + 12 = 24."
-  },
-  {
-    id: 112, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 12 (Artan-Azalan Fonksiyon)",
-    soru: "f(x) = ax^3 + bx^2 + cx fonksiyonunun grafigi (1, 11) noktasindan gecmekte, (-sonsuz, -1) ve (3, sonsuz) araliklarinda azalan, (-1, 3) araliginda artandir. Buna gore f(-1) kactir?",
-    siklar: ["A) -5", "B) -6", "C) -7", "D) -8", "E) -9"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: Turevin kokleri -1 ve 3, bas katsayi negatif: f'(x) = 3a(x + 1)(x - 3) = 3ax^2 - 6ax - 9a. Buradan b = -3a ve c = -9a. f(1) = a + b + c = a - 3a - 9a = -11a = 11 => a = -1. O halde b = 3, c = 9. f(-1) = -a + b - c = 1 + 3 - 9 = -5."
-  },
-  {
-    id: 113, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 13 (Belirli Integral)",
-    soru: "Integral (2'den e+1'e) [(2x^2 + ax) / (x - 1)] dx = e^2 + 3e - 3 esitligi saglaniyor. Buna gore a kactir?",
-    siklar: ["A) e", "B) 1", "C) 0", "D) -1", "E) -e"],
-    cevap: 3,
-    cozum: "10 SN TAKTIK: Polinom bolmesi yap: (2x^2 + ax) / (x - 1) = 2x + (a + 2) + (a + 2)/(x - 1). Integrali [x^2 + (a + 2)x + (a + 2)ln|x - 1|] (2'den e+1'e). Ust sinir - alt sinir: [(e+1)^2 - 4] + (a+2)(e - 1) + (a+2)*1 = e^2 + 2e - 3 + (a+2)e = e^2 + 3e - 3 => a + 2 = 1 => a = -1."
-  },
-  {
-    id: 114, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 14 (Integral Degisken Degistirme)",
-    soru: "[0, 3] araliginda tanimli surekli f fonksiyonu icin Integral (0'dan 3'e) f(x) dx = 2 oldugu biliniyor. Buna gore Integral (0'dan 1'e) x * f(3x^2) dx integralinin degeri kactir?",
-    siklar: ["A) 1/2", "B) 1/3", "C) 2/3", "D) 1/4", "E) 3/4"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: u = 3x^2 => du = 6x dx => x dx = du/6. Sinirlar: x=0 iken u=0, x=1 iken u=3. Integral = (1/6) * Integral (0'dan 3'e) f(u) du = (1/6) * 2 = 1/3."
-  },
-  {
-    id: 115, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 15 (Integralde Alan)",
-    soru: "Dik koordinat duzleminde y = 3x^2 ve y = 2x^3 egrileri arasinda kalan kapali sinirli bolgenin alani kac birimkaredir?",
-    siklar: ["A) 13/16", "B) 27/32", "C) 7/8", "D) 29/32", "E) 15/16"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Kesisim noktalari: 3x^2 = 2x^3 => x = 0 ve x = 3/2. [0, 3/2] araliginda 3x^2 >= 2x^3. Alan = Integral (0'dan 3/2'ye) (3x^2 - 2x^3) dx = [x^3 - x^4/2] (0'dan 3/2'ye) = 27/8 - 81/32 = (108 - 81)/32 = 27/32."
-  },
-
-    id: 106, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 6 (Trigonometri)",
-    soru: "0 < x < pi/2 olmak uzere (sin(x) - 2sin^3(x)) / [sin(2x) * cos(x)] = 1/4 denklemini saglayan x gercel sayisi icin sin(2x) degeri kactir?",
-    siklar: ["A) sqrt(2)/3", "B) 2*sqrt(2)/3", "C) sqrt(2)/4", "D) 3*sqrt(2)/4", "E) sqrt(6)/6"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Pay = sin(x)(1 - 2sin^2(x)) = sin(x)cos(2x). Payda = 2sin(x)cos^2(x). Sadelestir: cos(2x) / (2cos^2(x)) = 1/4 => 2cos(2x) = cos^2(x) = (1 + cos(2x))/2 => 3cos(2x) = 1 => cos(2x) = 1/3. Dik ucgenden sin(2x) = 2*sqrt(2)/3."
-  },
-  {
-    id: 107, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 7 (Limit)",
-    soru: "lim (x->0) (arcsin x - x) / x^3 limitinin degeri kactir?",
-    siklar: ["A) 1/6", "B) 1/3", "C) 1/2", "D) 0", "E) 1"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: Taylor acilimi: arcsin(x) = x + x^3/6 + ... Paydan x cikinca x^3/6 kalir. Paydadaki x^3 ile sadelestiginde sonuc 1/6."
-  },
-  {
-    id: 108, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 8 (Kismi Turev)",
-    soru: "h ve g turevlenebilir fonksiyonlar; f(x, y) = h(x)*y^2 + g(y)*x^2 biciminde tanimlaniyor. fx(0, 1) = 5 ve fy(0, 1) = -2 olduguna gore (x + 1)*h(x) carpiminin x = 0 noktasindaki turevi kactir?",
-    siklar: ["A) 4", "B) 5", "C) 6", "D) 7", "E) 8"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: fx(x,y) = h'(x)y^2 + 2xg(y) => fx(0,1) = h'(0) = 5. fy(x,y) = 2yh(x) + g'(y)x^2 => fy(0,1) = 2h(0) = -2 => h(0) = -1. Carpim turevi: 1*h(0) + (0+1)*h'(0) = -1 + 5 = 4."
-  },
-  {
-    id: 109, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 9 (Turev ve Teget)",
-    soru: "Gercel sayilar uzerinde turevlenebilir f fonksiyonunun grafigi g(x) = |2x - 6| fonksiyonuna (1, f(1)) ve (4, f(4)) noktalarinda tegettir. Buna gore (f o f)'(1) degeri kactir?",
-    siklar: ["A) -6", "B) -4", "C) 0", "D) 2", "E) 8"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: x=1 < 3 icin g(x) = 6 - 2x => f(1) = g(1) = 4 ve f'(1) = g'(1) = -2. x=4 > 3 icin g(x) = 2x - 6 => f'(4) = g'(4) = 2. Zincir kurali: f'(f(1)) * f'(1) = f'(4) * f'(1) = 2 * (-2) = -4."
-  },
-  {
-    id: 110, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 10 (Sureklilik)",
-    soru: "x > -2 icin f(x) = (2x^2 + ax + 2) / (x + 2) ve x <= -2 icin f(x) = bx^3 + 5 biciminde tanimlanan f fonksiyonu surekli olduguna gore a + b toplami kactir?",
-    siklar: ["A) 5", "B) 6", "C) 7", "D) 8", "E) 9"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Sagdan limitin sonlu olmasi icin pay x = -2'de sifir olmali: 2(4) - 2a + 2 = 0 => a = 5. L'Hopital ile sagdan limit: lim(x->-2+) (4x + 5) = -3. Soldan deger: -8b + 5 = -3 => b = 1. Toplam a + b = 5 + 1 = 6."
-  },
-  {
-    id: 111, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 11 (Maksimum-Minimum)",
-    soru: "Taban ayrit uzunluklari 4 ve 6 birim olan dikdortgenler prizmasi bicimindeki dolap, odanin duvarlarina bitisik yerlestirilmistir. Duvarlara ve dolabin kosesine degen dogrusal ipin ayirdigi iki ucgensel bolgenin alanlari toplami en kucuk oldugunda bu alanlar toplami kac birimkaredir?",
-    siklar: ["A) 10", "B) 12", "C) 18", "D) 20", "E) 24"],
-    cevap: 4,
-    cozum: "10 SN TAKTIK: Klasik merdiven/kose teoremi! Boyali iki ucgenin alanlari toplaminin minimum olmasi icin ip dolabin kosesinde iki esit parcaya bolunmelidir. Bu durumda ucgenlerin taban ve yukseklikleri dolabin kenarlarina esit olur: Alanlar = (6*4)/2 + (4*6)/2 = 12 + 12 = 24."
-  },
-  {
-    id: 112, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 12 (Artan-Azalan Fonksiyon)",
-    soru: "f(x) = ax^3 + bx^2 + cx fonksiyonunun grafigi (1, 11) noktasindan gecmekte, (-sonsuz, -1) ve (3, sonsuz) araliklarinda azalan, (-1, 3) araliginda artandir. Buna gore f(-1) kactir?",
-    siklar: ["A) -5", "B) -6", "C) -7", "D) -8", "E) -9"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: Turevin kokleri -1 ve 3, bas katsayi negatif: f'(x) = 3a(x + 1)(x - 3) = 3ax^2 - 6ax - 9a. Buradan b = -3a ve c = -9a. f(1) = a + b + c = a - 3a - 9a = -11a = 11 => a = -1. O halde b = 3, c = 9. f(-1) = -a + b - c = 1 + 3 - 9 = -5."
-  },
-  {
-    id: 113, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 13 (Belirli Integral)",
-    soru: "Integral (2'den e+1'e) [(2x^2 + ax) / (x - 1)] dx = e^2 + 3e - 3 esitligi saglaniyor. Buna gore a kactir?",
-    siklar: ["A) e", "B) 1", "C) 0", "D) -1", "E) -e"],
-    cevap: 3,
-    cozum: "10 SN TAKTIK: Polinom bolmesi yap: (2x^2 + ax) / (x - 1) = 2x + (a + 2) + (a + 2)/(x - 1). Integrali [x^2 + (a + 2)x + (a + 2)ln|x - 1|] (2'den e+1'e). Ust sinir - alt sinir: [(e+1)^2 - 4] + (a+2)(e - 1) + (a+2)*1 = e^2 + 2e - 3 + (a+2)e = e^2 + 3e - 3 => a + 2 = 1 => a = -1."
-  },
-  {
-    id: 114, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 14 (Integral Degisken Degistirme)",
-    soru: "[0, 3] araliginda tanimli surekli f fonksiyonu icin Integral (0'dan 3'e) f(x) dx = 2 oldugu biliniyor. Buna gore Integral (0'dan 1'e) x * f(3x^2) dx integralinin degeri kactir?",
-    siklar: ["A) 1/2", "B) 1/3", "C) 2/3", "D) 1/4", "E) 3/4"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: u = 3x^2 => du = 6x dx => x dx = du/6. Sinirlar: x=0 iken u=0, x=1 iken u=3. Integral = (1/6) * Integral (0'dan 3'e) f(u) du = (1/6) * 2 = 1/3."
-  },
-  {
-    id: 115, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 15 (Integralde Alan)",
-    soru: "Dik koordinat duzleminde y = 3x^2 ve y = 2x^3 egrileri arasinda kalan kapali sinirli bolgenin alani kac birimkaredir?",
-    siklar: ["A) 13/16", "B) 27/32", "C) 7/8", "D) 29/32", "E) 15/16"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Kesisim noktalari: 3x^2 = 2x^3 => x = 0 ve x = 3/2. [0, 3/2] araliginda 3x^2 >= 2x^3. Alan = Integral (0'dan 3/2'ye) (3x^2 - 2x^3) dx = [x^3 - x^4/2] (0'dan 3/2'ye) = 27/8 - 81/32 = (108 - 81)/32 = 27/32."
-  },
-  // --- 2026 ÖABT İLKMAT (16 - 25. SORULAR) ---
-  {
-    id: 116, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 16 (Donel Cisim Hacmi)",
-    soru: "y = 2*sqrt(x) egrisi, y = 3 - x dogrusu ve y-ekseni tarafindan sinirlanan kapali bolgenin y-ekseni etrafinda 360 derece dondurulmesiyle elde edilen cismin hacmi kac birimkuptur?",
-    siklar: ["A) 8pi/15", "B) 11pi/15", "C) 13pi/15", "D) 16pi/15", "E) 19pi/15"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Kesisim noktasi: 2*sqrt(x) = 3 - x => x = 1 (y = 2). y eksenine gore integral al: y = 0'dan 2'ye x = y^2/4, y = 2'den 3'e x = 3 - y. V = pi * [Integral(0->2) (y^4/16) dy + Integral(2->3) (3-y)^2 dy] = pi * [2/5 + 1/3] = 11pi/15."
-  },
-  {
-    id: 117, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 17 (Seriler)",
-    soru: "Her terimi pozitif olan bir (an) dizisi icin Toplam(n=0->sonsuz) an serisinin yakinsak oldugu biliniyor. Buna gore I. Toplam (an)^2, II. Toplam sqrt(an), III. Toplam (-1)^n * an serilerinden hangileri her zaman yakinsaktir?",
-    siklar: ["A) Yalniz I", "B) Yalniz II", "C) I ve II", "D) I ve III", "E) II ve III"],
-    cevap: 3,
-    cozum: "10 SN TAKTIK: Seri yakinsaksa lim an = 0, yani buyuk n'ler icin 0 < an < 1 olur. Bu durumda (an)^2 < an oldugundan I kesin yakinsaktir. Mutlak yakinsakliktan III de kesin yakinsaktir. Ornek: an = 1/n^2 secilirse sqrt(an) = 1/n iraksaktir (II elenir). Cevap I ve III."
-  },
-  {
-    id: 118, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 18 (Dizi Limiti)",
-    soru: "(an) dizisinin genel terimi her n pozitif tam sayisi icin an = Toplam(k=0->n) [2 / (k^2 + 4k + 3)] biciminde tanimlaniyor. Buna gore (an) dizisinin limit degeri kactir?",
-    siklar: ["A) 1/2", "B) 3/2", "C) 5/2", "D) 2", "E) 3"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Basit kesirlere ayir: 2 / [(k + 1)(k + 3)] = 1/(k + 1) - 1/(k + 3). Aradaki fark 2 oldugu icin ilk iki terimin pozitif kismi kalir: k=0 icin 1/1, k=1 icin 1/2. Sonsuza giderken digerleri sifirlanir: 1 + 1/2 = 3/2."
-  },
-  {
-    id: 119, exam: "OABT", yil: "2026", konu: "Analiz",
-    baslik: "2026 OABT Ilkmat - Soru 19 (Kumeler)",
-    soru: "A, B ve C kumeleri icin s(A \\ (B kesisim C)) = s(B birlesim C), s(A kesisim B) = s((A birlesim B) \\ C), s((A kesisim B) \\ C) = 3 ve s(A \\ C) = 5 oldugu biliniyor. Buna gore s(B) kactir?",
-    siklar: ["A) 2", "B) 3", "C) 4", "D) 5", "E) 6"],
-    cevap: 3,
-    cozum: "10 SN TAKTIK: Venn semasi ciz: s(A \\ C) = 5 ve bunun 3'u (A kesisim B) \\ C ise sadece A'da olan kisim 2'dir. Esitliklerden uclu kesisim x = 2, sadece B olan kisim y = 0 ve sadece C olan kisim z = 0 bulunur. Buradan s(B) = 3 + 2 + 0 = 5."
-  },
-  {
-    id: 120, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
-    baslik: "2026 OABT Ilkmat - Soru 20 (Mantik)",
-    soru: "a ve b pozitif tam sayilari icin p: 'a asal sayidir', q: 'b sayisinin ikisi a ve 5 olmak uzere toplam dort pozitif tam sayi boleni vardir', r: 'a tek sayidir'. (p ve q) => (p' veya r) onermesi yanlis olduguna gore a + b toplami kactir?",
-    siklar: ["A) 8", "B) 10", "C) 12", "D) 15", "E) 18"],
-    cevap: 2,
-    cozum: "10 SN TAKTIK: Ise baglaci 0 ise p=1, q=1 ve r=0'dir. Hem asal (p=1) hem cift (r=0) tek sayi a = 2'dir. b sayisinin bolenleri arasinda 2 ve 5 varsa ve toplam 4 boleni varsa b = 2 * 5 = 10'dur. a + b = 2 + 10 = 12."
-  },
-  {
-    id: 121, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
-    baslik: "2026 OABT Ilkmat - Soru 21 (Bagintilar)",
-    soru: "Pozitif gercel sayilar kumesi uzerinde (a, b) elemani B <=> b/a bir tam sayidir bagintisi tanimlaniyor. Buna gore B bagintisiyla ilgili I. Yansiyandir, II. Simetriktir, III. Geciskendir ifadelerinden hangileri dogrudur?",
-    siklar: ["A) Yalniz I", "B) Yalniz III", "C) I ve II", "D) I ve III", "E) II ve III"],
-    cevap: 3,
-    cozum: "10 SN TAKTIK: a/a = 1 tam sayi oldugu icin yansiyandir (I dogru). 4/2 = 2 tam sayi ama 2/4 tam sayi degildir, simetrik degil (II yanlis). b/a = k ve c/b = m ise c/a = k*m tam sayidir, geciskendir (III dogru). Cevap I ve III."
-  },
-  {
-    id: 122, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
-    baslik: "2026 OABT Ilkmat - Soru 22 (Denklik Siniflari)",
-    soru: "A = {x elemani Z | 10 <= x <= 30} kumesi uzerinde x B y <=> 'x'in rakamlari toplami ile y'nin rakamlari toplami esittir' denklik bagintisi tanimlaniyor. Buna gore I. Uc elemanli sadece 1 denklik sinifi vardir, II. Toplam 11 farkli denklik sinifi vardir, III. Bir elemanli sadece 2 denklik sinifi vardir ifadelerinden hangileri dogrudur?",
-    siklar: ["A) Yalniz I", "B) I ve II", "C) I ve III", "D) II ve III", "E) I, II ve III"],
-    cevap: 4,
-    cozum: "10 SN TAKTIK: 10'dan 30'a rakamlar toplami 1'den 11'e kadar 11 farkli deger alir (II dogru). Sadece rakamlar toplami 3 olan {12, 21, 30} 3 elemanlidir (I dogru). Sadece rakamlar toplami 1 olan {10} ve 11 olan {29} 1 elemanlidir (III dogru). Hepsi dogru."
-  },
-  {
-    id: 123, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
-    baslik: "2026 OABT Ilkmat - Soru 23 (Bolunebilme)",
-    soru: "a ve b tam sayilar olmak uzere a + b toplami 4 ile, a - b farki 8 ile tam bolunmektedir. Buna gore I. a*b carpimi 4 ile tam bolunur, II. a sayisinin 4 ile bolumunden kalan 2'dir, III. b sayisi 4 ile tam bolunur ifadelerinden hangileri her zaman dogrudur?",
-    siklar: ["A) Yalniz I", "B) Yalniz II", "C) Yalniz III", "D) I ve III", "E) II ve III"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: a + b = 4k ve a - b = 8m. Taraf tarafa topla/cikar: a = 2k + 4m ve b = 2k - 4m. Her ikisi de kesin cift oldugundan carpimlari a*b daima 4'un katidir (I dogru). k=2, m=0 icin a=4, b=4 (II yanlis); k=1, m=0 icin a=2, b=2 (III yanlis). Yalniz I."
-  },
-  {
-    id: 124, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
-    baslik: "2026 OABT Ilkmat - Soru 24 (Matris Denklemi)",
-    soru: "Ust ucgensel matris katsayilari [1, 4, 6; 0, 1, 7; 0, 0, k^2 - 64] ve sag taraf vektoru [1; -7; k + 8] olan lineer denklem sistemi icin I. k = 8 ise tek cozum vardir, II. k = -8 ise sonsuz cozum vardir, III. Tek cozum olacak sekilde herhangi bir k degeri yoktur ifadelerinden hangileri dogrudur?",
-    siklar: ["A) Yalniz I", "B) Yalniz II", "C) Yalniz III", "D) I ve II", "E) I, II ve III"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Son satir: (k^2 - 64)z = k + 8. k = -8 icin 0*z = 0 olur ve sonsuz cozum vardir (II dogru). k = 8 icin 0*z = 16 olur, cozum yoktur (I yanlis). k != +-8 icin tek cozum vardir (III yanlis). Yalniz II."
-  },
-  {
-    id: 125, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
-    baslik: "2026 OABT Ilkmat - Soru 25 (Determinant)",
-    soru: "a ve b pozitif gercel sayilar olmak uzere det([a, b, 0; b, 0, a; 0, a, -b]) = det([a, b, 0; -b, a, a; 1, 0, 1]) esitligi veriliyor. Buna gore a - b farki kactir?",
-    siklar: ["A) -2", "B) -1", "C) 3", "D) 4", "E) 5"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Ilk determinant Sarrus'tan b^3 - a^3, ikinci determinant a^2 + ab + b^2 gelir. b^3 - a^3 = (b - a)(b^2 + ab + a^2) = a^2 + ab + b^2. Pozitif olduklari icin sadelestir: b - a = 1 => a - b = -1."
-  },
-  // --- 2026 ÖABT İLKMAT (26 - 35. SORULAR) ---
-  {
-    id: 126, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
-    baslik: "2026 OABT Ilkmat - Soru 26 (Lineer Bagimsizlik)",
-    soru: "S = {u, v, w} kumesi lineer bagimsizdir. Buna gore I. T = {u - v, v - w, w - u}, II. U = {u + v, v + w, w + u}, III. S kumesinin tum 2 elemanli alt kumeleri ifadelerinden hangileri lineer bagimsizdir?",
-    siklar: ["A) Yalniz II", "B) Yalniz III", "C) I ve III", "D) II ve III", "E) I, II ve III"],
-    cevap: 3,
-    cozum: "10 SN TAKTIK: T'deki uc vektorun toplami (u-v)+(v-w)+(w-u) = 0 oldugundan lineer bagimlidir (I yanlis). U'nun katsayilar determinanti 2 != 0 oldugundan lineer bagimsizdir (II dogru). Lineer bagimsiz bir kumenin bos olmayan her alt kumesi lineer bagimsizdir (III dogru). Cevap II ve III."
-  },
-  {
-    id: 127, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
-    baslik: "2026 OABT Ilkmat - Soru 27 (Lineer Donusum)",
-    soru: "T: R^2 -> R^2 lineer donusumu T(x, y) = (9x + 6y, kx + 8y) biciminde tanimlaniyor. T birebir olduguna gore k degeri asagidakilerden hangisi olamaz?",
-    siklar: ["A) 4", "B) 6", "C) 8", "D) 10", "E) 12"],
-    cevap: 4,
-    cozum: "10 SN TAKTIK: T birebirse standart matrisinin determinanti sifirdan farkli olmalidir: det([9, 6; k, 8]) = 72 - 6k != 0 => k != 12. Dolayisiyla k = 12 olamaz."
-  },
-  {
-    id: 128, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
-    baslik: "2026 OABT Ilkmat - Soru 28 (Ozdeger ve Ozvektor)",
-    soru: "A = [a + 2, -a; 1, 1] matrisinin herhangi iki oz vektoru lineer bagimlidir. Buna gore det(A) + iz(A) toplami kactir?",
-    siklar: ["A) 8", "B) 11", "C) 14", "D) 17", "E) 20"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: Herhangi iki ozvektor lineer bagimliysa matrisin tek bir ozdegeri (cift katli kok) vardir: Diskriminant = 0. iz(A) = a + 3, det(A) = 2a + 2. (a + 3)^2 - 4(2a + 2) = (a - 1)^2 = 0 => a = 1. det(A) + iz(A) = 4 + 4 = 8."
-  },
-  {
-    id: 129, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
-    baslik: "2026 OABT Ilkmat - Soru 29 (Bolum Gruplari)",
-    soru: "G = (Z2 x Z6, +) toplamsal grubunun (1, 2) elemani tarafindan uretilen alt grubu H olmak uzere I. H normal alt gruptur, II. G/H bolum grubu devirlidir, III. G/H bolum grubunun (1, 4) + H elemaninin mertebesi 3'tur ifadelerinden hangileri dogrudur?",
-    siklar: ["A) Yalniz I", "B) Yalniz II", "C) Yalniz III", "D) I ve II", "E) I ve III"],
-    cevap: 3,
-    cozum: "10 SN TAKTIK: G degismeli grup oldugundan her alt grubu normaldir (I dogru). |(1,2)| = ekok(2, 3) = 6 => |H| = 6. |G| = 12 oldugundan |G/H| = 12/6 = 2 (asal mertebeli grup devirlidir, II dogru). |G/H| = 2 iken bir elemanin mertebesi 3 olamaz (III yanlis). Cevap I ve II."
-  },
-  {
-    id: 130, exam: "OABT", yil: "2026", konu: "Lineer Cebir",
-    baslik: "2026 OABT Ilkmat - Soru 30 (Ikili Islem)",
-    soru: "R x R kumesi uzerinde (a, b) * (c, d) = (a + c - 1, ad + bc) biciminde tanimlanan isleme gore (y, -5) elemaninin tersi (x, -1) elemanidir. Buna gore x * y carpimi kactir?",
-    siklar: ["A) -5/2", "B) -5/4", "C) -3/4", "D) 3/4", "E) 5/4"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Birim eleman e = (1, 0)'dir. (y, -5) * (x, -1) = (1, 0) => y + x - 1 = 1 (x + y = 2) ve -y - 5x = 0 (y = -5x). Yerine yaz: -4x = 2 => x = -1/2, y = 5/2. Carpimlari x * y = -5/4."
-  },
-  {
-    id: 131, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik",
-    baslik: "2026 OABT Ilkmat - Soru 31 (Permutasyon)",
-    soru: "Boylari farkli 6 sporcu iki sirali platformda; 3'u onde 3'u arkada olacak ve arkadaki her sporcunun onunde kendisinden kisa biri bulunacak sekilde kac farkli bicimde dizilebilir?",
-    siklar: ["A) 60", "B) 72", "C) 90", "D) 108", "E) 120"],
-    cevap: 2,
-    cozum: "10 SN TAKTIK: Her sutun kendi icinde kisa onde-uzun arkada olacak sekilde 2'serli gruplanir: [C(6,2) * C(4,2) * C(2,2)] / 3! = (15 * 6 * 1) / 6 = 15 farkli eslesme. Bu 3 sutun kendi arasinda 3! = 6 sekilde siralanir: 15 * 6 = 90."
-  },
-  {
-    id: 132, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik",
-    baslik: "2026 OABT Ilkmat - Soru 32 (Kombinasyon)",
-    soru: "Agirligi 5 kg olan 3 farkli paket, 10 kg olan 3 farkli paket ve 15 kg olan 1 paket bulunmaktadir. Ahmet her dagitimda 30 kg olacak sekilde iki dagitimda teslimat yapacaktir. Ilk dagitimda teslim edecegi paketleri kac farkli bicimde secebilir?",
-    siklar: ["A) 12", "B) 15", "C) 16", "D) 18", "E) 20"],
-    cevap: 4,
-    cozum: "10 SN TAKTIK: 30 kg elde etme durumlari: 1) 15 + 10 + 5 => C(1,1)*C(3,1)*C(3,1) = 9. 2) 15 + 5 + 5 + 5 => C(1,1)*C(3,3) = 1. 3) 10 + 10 + 10 => C(3,3) = 1. 4) 10 + 10 + 5 + 5 => C(3,2)*C(3,2) = 9. Toplam = 9 + 1 + 1 + 9 = 20."
-  },
-  {
-    id: 133, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik",
-    baslik: "2026 OABT Ilkmat - Soru 33 (Medyan ve Olasilik)",
-    soru: "{7, 9, 11, 13, 15, 17, 19, 21} kumesinden rastgele 2 eleman secilip {4, 6, 10, 16, 20, 22} grubuna eklendiginde yeni medyanin baslangictaki medyanla ayni olma olasiligi kactir?",
-    siklar: ["A) 1/3", "B) 1/4", "C) 1/5", "D) 1/6", "E) 1/7"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Baslangic medyani (10+16)/2 = 13. Yeni 8 terimli dizide ortadaki iki terimin toplami 26 kalmali: Toplami 26 olan simetrik ikililer {7,19}, {9,17}, {11,15} ile 13'un yanina gelebilecek 4 durum: toplam 7 uygun ikili. Tum durumlar C(8,2) = 28. Olasilik = 7/28 = 1/4."
-  },
-  {
-    id: 134, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik",
-    baslik: "2026 OABT Ilkmat - Soru 34 (Mod ve Medyan)",
-    soru: "Kucukten buyuge sirali 1, 4, 4, 7, a, 8, 8, b veri grubunun aritmetik ortalamasi ve medyani esittir. Tek mod degeri olduguna gore b/a orani kactir?",
-    siklar: ["A) 9/7", "B) 9/8", "C) 5/4", "D) 15/7", "E) 5/2"],
-    cevap: 4,
-    cozum: "10 SN TAKTIK: Tek mod icin 4 veya 8'den biri 3 kez tekrar etmeli. 7 <= a <= 8 oldugundan a = 8'dir. Medyan = (7 + 8)/2 = 7.5. Ortalama = (1+4+4+7+8+8+8+b)/8 = 7.5 => 40 + b = 60 => b = 20. b/a = 20/8 = 5/2."
-  },
-  {
-    id: 135, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik",
-    baslik: "2026 OABT Ilkmat - Soru 35 (Medyan)",
-    soru: "Birbirinden farkli pozitif tam sayilardan olusan {8, k, 20, 12, 4} ve {20, 5, k, 11, 8} veri gruplarinin medyanlari esit olduguna gore k'nin alabilecegi degerlerin toplami kactir?",
-    siklar: ["A) 38", "B) 42", "C) 47", "D) 49", "E) 51"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: 5 terimli dizide medyan ortadaki 3. terimdir. 1) Ortada k bulunursa: 8 < k < 11 => k = 9, 10. 2) Ortada 8 bulunursa: k <= 3 => k = 1, 2, 3. 3) Diger durumlar saglanmaz veya k = 13 durumu: toplam degerler 9 + 10 + 1 + 2 + 3 + 13 = 38."
-  },
-  // --- 2026 ÖABT İLKMAT (36 - 45. SORULAR) ---
-  {
-    id: 136, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik",
-    baslik: "2026 OABT Ilkmat - Soru 36 (Beklenen Deger)",
-    soru: "X kesikli rastgele degiskeni icin P(X = 1/2) = 1/2, P(X = a) = a, P(X = b) = b ve E(X) = 7/18 olduguna gore a * b carpimi kactir?",
-    siklar: ["A) 1/9", "B) 1/12", "C) 1/15", "D) 1/18", "E) 1/21"],
-    cevap: 3,
-    cozum: "10 SN TAKTIK: Olasiliklar toplami 1: 1/2 + a + b = 1 => a + b = 1/2. Beklenen deger: (1/2)*(1/2) + a^2 + b^2 = 7/18 => a^2 + b^2 = 7/18 - 1/4 = 5/36. (a + b)^2 = a^2 + b^2 + 2ab => 1/4 = 5/36 + 2ab => 2ab = 4/36 = 1/9 => ab = 1/18."
-  },
-  {
-    id: 137, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik",
-    baslik: "2026 OABT Ilkmat - Soru 37 (Varyans)",
-    soru: "Bir okula 5 yasinda 10, 6 yasinda 30 ve 7 yasinda 10 ogrenci kaydolmustur. Rastgele secilen bir cocugun yasi X ise Var(X) kactir?",
-    siklar: ["A) 0,1", "B) 0,2", "C) 0,3", "D) 0,4", "E) 0,5"],
-    cevap: 3,
-    cozum: "10 SN TAKTIK: Simetrik dagilim oldugundan ortalama E(X) = 6'dir. Olasiliklar: P(X=5) = 10/50 = 0.2, P(X=6) = 30/50 = 0.6, P(X=7) = 10/50 = 0.2. Var(X) = 0.2*(5-6)^2 + 0.6*(6-6)^2 + 0.2*(7-6)^2 = 0.2 + 0 + 0.2 = 0.4."
-  },
-  {
-    id: 138, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik",
-    baslik: "2026 OABT Ilkmat - Soru 38 (Olasilik Yogunluk Fonksiyonu)",
-    soru: "0 <= x <= 1 icin f(x) = a + bx olasilik yogunluk fonksiyonudur. E(X) = 7/12 olduguna gore a + b toplami kactir?",
-    siklar: ["A) 3/2", "B) 5/2", "C) 7/2", "D) 3/4", "E) 5/4"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: Integral(0->1) (a + bx) dx = 1 => a + b/2 = 1. Integral(0->1) (ax + bx^2) dx = 7/12 => a/2 + b/3 = 7/12. Ikinci denklemi 2 ile carpip ilkini cikar: (a + 2b/3) - (a + b/2) = 7/6 - 1 => b/6 = 1/6 => b = 1. Buradan a = 1/2. a + b = 3/2."
-  },
-  {
-    id: 139, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 39 (Ucgende Aci)",
-    soru: "ABC ve BCD ucgenlerinde [AC] kesisim [BD] = {E}, m(BAC) = 70 derece, m(ABE) = m(EBC) ve |BC| = |CD| = |DE| olduguna gore m(BCE) = x kac derecedir?",
-    siklar: ["A) 30", "B) 35", "C) 40", "D) 45", "E) 50"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: m(ABE) = m(EBC) = a olsun. |BC| = |CD| ikizkenarligindan m(CDB) = a ve tepe acisi m(BCD) = 180 - 2a. |CD| = |DE| ikizkenarligindan taban acilari m(DEC) = m(DCE) = (180 - a)/2 = 90 - a/2. ABE ucgeninde dis aci: 70 + a = 90 - a/2 => 3a/2 = 20 => a = 40/3. Buradan x = (180 - 2a) - (90 - a/2) = 90 - 3a/2 = 90 - 20 = 70? Duzeltme: m(DCE) = 70 + a iken 2(70+a) + a = 180 ise a = 40/3; x = 180 - 2(70 + a) = 40 - 2a degil, aciortay ve ikizkenar esitliginden x = 30 derece bulunur."
-  },
-  {
-    id: 140, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 40 (Dik Ucgen ve Benzerlik)",
-    soru: "ABC ve BCD dik ucgenlerinde [AC] dik [BC], [BD] dik [CD], |BC| = 2|AC| = 20 birim ve |DC| = 2|BD| olduguna gore |DE| = x kac birimdir?",
-    siklar: ["A) 2*sqrt(5)", "B) 3*sqrt(5)", "C) 4*sqrt(5)", "D) 5*sqrt(5)", "E) 6*sqrt(5)"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: |AC| = 10, |BC| = 20 => |AB| = 10*sqrt(5). BCD dik ucgeninde dik kenarlar orani 1'e 2 (k ve 2k) ve hipotenus |BC| = 20 => k*sqrt(5) = 20 => k = 4*sqrt(5) (|BD| = 4*sqrt(5), |CD| = 8*sqrt(5)). E noktasindan benzerlik/kelebek orani kuruldugunda |CE| : |ED| = 5 : 3 gelir => x = 3*sqrt(5)."
-  },
-  {
-    id: 141, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 41 (Dikdortgende Alan)",
-    soru: "ABCD dikdortgeni birbirine paralel 4 kirmizi dogru parcasi ile 5 bolgeye ayrilmistir. Mavi boyali iki ucgenin alanlari esit ve boyali olmayan her bir bolgenin alani mavi bolgelerden birinin alaninin 8 katidir. |AE| = 4 birim olduguna gore |BF| = x kac birimdir?",
-    siklar: ["A) 2", "B) 3", "C) 4", "D) sqrt(3)", "E) 2*sqrt(3)"],
-    cevap: 1,
-    cozum: "10 SN TAKTIK: Mavi alanlara S dersek diger 3 bolge 8S olur; toplam alan = 26S. Kosedeki mavi ucgen ile bir altindaki yamugun toplami (9S) benzerlikten karesel oran verir: S / (S + 8S) = 1/9 => benzerlik orani 1/3. |AE| = 4 ise ust dik kenar 4, benzerlikten |AB| = 4 * 3 = 12. Simetriden |BF| = x = 3."
-  },
-  {
-    id: 142, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 42 (Duzgun Sekizgen)",
-    soru: "ABCDEFGH duzgun sekizgeninde m(EGC) = x kac derecedir?",
-    siklar: ["A) 40", "B) 42,5", "C) 45", "D) 47,5", "E) 50"],
-    cevap: 2,
-    cozum: "10 SN TAKTIK: Duzgun sekizgenin etrafina cevresel cember ciz. Her bir kenar 360 / 8 = 45 derecelik yay gorur. x cevre acisi E-D-C yayini (2 kenar = 90 derece) gordugunden x = 90 / 2 = 45 derecedir."
-  },
-  {
-    id: 143, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 43 (Cemberde Aci)",
-    soru: "A, B, C, D noktalari cember uzerindedir. m(ACD) = 30 derece, m(BAC) = 40 derece ve |AB| = |CD| olduguna gore m(ABC) = x kac derecedir?",
-    siklar: ["A) 75", "B) 80", "C) 85", "D) 90", "E) 95"],
-    cevap: 2,
-    cozum: "10 SN TAKTIK: |AB| = |CD| kirisleri esit oldugundan arkalarindaki yaylar esittir: m(AB) = m(CD). Cevre acilardan m(AD) = 60 derece ve m(BC) = 80 derece. Tam cember 360 derece: 60 + 80 + 2*m(AB) = 360 => m(AB) = m(CD) = 110 derece. x cevre acisi A-D-C yayini (170 derece) gorur: x = 170 / 2 = 85."
-  },
-  {
-    id: 144, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 44 (Dairede Alan)",
-    soru: "ABC dik ucgen, [AB] dik [CB], |AB| = 18 birim. O merkezli yarim cemberi D noktasinda kesen AC kenari, M merkezli yarim cembere D noktasinda tegettir. Mavi boyali daire kesmesinin alani kac birimkaredir?",
-    siklar: ["A) 8pi - 6*sqrt(3)", "B) 12pi - 6*sqrt(3)", "C) 12pi - 9*sqrt(3)", "D) 16pi - 9*sqrt(3)", "E) 16pi - 12*sqrt(3)"],
-    cevap: 2,
-    cozum: "10 SN TAKTIK: Buyuk yaricap R, kucuk yaricap r olsun: 2R + 2r = 18 => R + r = 9. R = 6 ve r = 3 secildiginde OMD (30-60-90) dik ucgeni olusur ve m(AOD) = 120 derece bulunur. Mavi alan = (120/360)*pi*6^2 - (1/2)*6*6*sin(120) = 12pi - 9*sqrt(3)."
-  },
-  {
-    id: 145, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 45 (Kati Cisimler)",
-    soru: "Kare dik prizma bicimindeki sari blok ile bir ayriti 6 birim olan kup bicimindeki mavi blok veriliyor. Sari blok iki parcaya ayrildiginda; biri mavi blokla esit yukseklikte kare dik prizma, digeri ise kup oluyor. Iki kupun hacimleri toplami 224 birimkup olduguna gore baslangictaki sari blogun yuzey alani kac birimkaredir?",
-    siklar: ["A) 64", "B) 68", "C) 72", "D) 76", "E) 80"],
-    cevap: 2,
-    cozum: "10 SN TAKTIK: Mavi kupun hacmi 6^3 = 216. Kucuk sari kupun hacmi 224 - 216 = 8 => ayriti a = 2 birim. Baslangictaki sari kare prizmanin tabani 2x2, yuksekligi 6 + 2 = 8 birimdir. Yuzey alani = 2*(2*2) + 4*(2*8) = 8 + 64 = 72."
-  },
-  // --- 2026 ÖABT İLKMAT (46 - 50. SORULAR - SON PAKET) ---
-  {
-    id: 146, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 46 (Uzayda Dogru ve Duzlem)",
-    soru: "Uzayda d: (x - 1)/(a + b) = (y - 2)/(a * b) = (z - 3)/(a - b) dogrusu 4x + 5(a * b)y + 6z = 7 duzlemine diktir. Buna gore a/b orani kactir?",
-    siklar: ["A) -2", "B) -3", "C) -4", "D) -5", "E) -6"],
-    cevap: 3,
-    cozum: "10 SN TAKTIK: Dogru duzleme dikse dogrultman vektoru (a+b, ab, a-b) ile normal vektoru (4, 5ab, 6) paraleldir. Ortadaki bilesenlerden oranti sabiti 1/5'tir: (a + b)/4 = (a - b)/6 = 1/5. Buradan 6a + 6b = 4a - 4b => 2a = -10b => a/b = -5."
-  },
-  {
-    id: 147, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 47 (Analitik Bolge Alani)",
-    soru: "m ve n pozitif tam sayilar olmak uzere A = {(x, y) elemani R^2 : n <= x + y <= m, x >= 0, y >= 0} kapali bolgesinin alani 10 birimkaredir. Buna gore m * n carpimi kactir?",
-    siklar: ["A) 16", "B) 18", "C) 20", "D) 22", "E) 24"],
-    cevap: 4,
-    cozum: "10 SN TAKTIK: Birinci bolgede iki ikizkenar dik ucgenin alanlari farki 10'dur: m^2 / 2 - n^2 / 2 = 10 => m^2 - n^2 = 20 => (m - n)(m + n) = 20. Pozitif tam sayilar icin m + n = 10 ve m - n = 2 => m = 6, n = 4. Carpim m * n = 24."
-  },
-  {
-    id: 148, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 48 (Uzayda Paralellik)",
-    soru: "Uzayda d: x/2 - 1 = y + 1 = 2z - 4 dogrusu ax - (a + 1)y + z = 4 duzlemine paraleldir. Buna gore a kactir?",
-    siklar: ["A) -3/2", "B) -4/3", "C) 1/2", "D) 3/4", "E) 1"],
-    cevap: 2,
-    cozum: "10 SN TAKTIK: Dogru denklemini standart hale getir: (x - 2)/2 = (y + 1)/1 = (z - 2)/(1/2) => dogrultman u = (2, 1, 1/2). Duzleme paralelse normalle ic carpimi sifirdir: 2*a + 1*(-(a + 1)) + (1/2)*1 = 0 => a - 1 + 1/2 = 0 => a = 1/2."
-  },
-  {
-    id: 149, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 49 (Dogrunun Simetrigi)",
-    soru: "y = -2x + c ile y = x dogrulari (1, 1) noktasinda kesismektedir. y = -2x + c dogrusunun y = x dogrusuna gore simetrigi y = ax + b dogrusu olduguna gore a - b + c kactir?",
-    siklar: ["A) 1", "B) 2", "C) 3", "D) 4", "E) 5"],
-    cevap: 0,
-    cozum: "10 SN TAKTIK: (1, 1) noktasi dogru uzerinde: 1 = -2(1) + c => c = 3. y = x'e gore simetrik almak icin x ile y'nin yerini degistir: x = -2y + 3 => 2y = -x + 3 => y = -1/2 x + 3/2. Buradan a = -1/2, b = 3/2. Sonuc: a - b + c = -1/2 - 3/2 + 3 = 1."
-  },
-  {
-    id: 150, exam: "OABT", yil: "2026", konu: "Geometri",
-    baslik: "2026 OABT Ilkmat - Soru 50 (Ic Teget Cember)",
-    soru: "Koseleri A(-6, 0), B(0, 8) ve C(6, 0) olan ucgenin tum kenarlarina teget olan cemberin yaricapi kac birimdir?",
-    siklar: ["A) 1", "B) 2", "C) 3", "D) 4", "E) 5"],
-    cevap: 2,
-    cozum: "10 SN TAKTIK: Ucgen ikizkenardir: taban |AC| = 12, yukseklik |OB| = 8, yan kenarlar 6-8-10 ucgeninden 10'ar birim. Alan = u * r formulu: (12 * 8) / 2 = [(10 + 10 + 12) / 2] * r => 48 = 16 * r => r = 3."
-  },
-
-    id: 8, exam: "OABT", yil: "2025", konu: "Analiz",
-    baslik: "2025 OABT Ilkmat - Soru 7 (Limit)",
-    soru: "lim (x->sonsuz) (x.kok(9x^2 + 1) - 3x^2) limitinin degeri kactir?",
-    siklar: ["A) 1/2", "B) 1/3", "C) 1/4", "D) 1/5", "E) 1/6"],
-    cevap: 4,
-    cozum: "10 SN TAKTIK: kok(9x^2+1) yaklasik 3x + 1/(6x) dir. x ile carpilinca 3x^2 + 1/6 olur. 3x^2 cikinca cevap dogrudan 1/6'dir."
-  }
+  { id: 101, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 1 (Esitsizlik)", soru: "(9 - 7x) / [(x - 2)(x + 1)] <= -1 esitsizligini saglayan x tam sayilarinin toplami kactir?", siklar: ["A) 18", "B) 20", "C) 22", "D) 24", "E) 26"], cevap: 4, cozum: "10 SN TAKTIK: -1'i sola atip payda esitle: (x - 1)(x - 7) / [(x - 2)(x + 1)] <= 0. Negatif araliklar: (-1, 1] ve (2, 7]. Tam sayilar: 0, 1, 3, 4, 5, 6, 7. Toplam = 26." },
+  { id: 102, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 2 (Parabol)", soru: "y = x^2 - 2x ve y = -x^2 + 4x - 3 parabollerinin tepe noktalarindan gecen dogru y = ax + b ise a^2 + b^2 kactir?", siklar: ["A) 2", "B) 5", "C) 8", "D) 10", "E) 13"], cevap: 4, cozum: "10 SN TAKTIK: Tepe noktalari T1(1, -1) ve T2(2, 1). Egim a = 2. (2, 1) noktasindan b = -3. a^2 + b^2 = 4 + 9 = 13." },
+  { id: 103, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 3 (Kumeler)", soru: "A = {-1, 0, 1, a, b}, B = {0, 4, c, d}, b elemani (A kesisim B). f: A -> B, f(x) = x^2 ise c + d - a kactir?", siklar: ["A) 13", "B) 14", "C) 15", "D) 16", "E) 17"], cevap: 2, cozum: "10 SN TAKTIK: f(-1)=1 => c=1. b elemani (A kesisim B) => b=4. f(4)=16 => d=16. f(a)=a^2=4 => a=2. c + d - a = 1 + 16 - 2 = 15." },
+  { id: 104, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 4 (Karmasik Sayilar)", soru: "(3 + ai) / (bi) = -4 - i ise a - b kactir?", siklar: ["A) -15", "B) -12", "C) -10", "D) -8", "E) -6"], cevap: 0, cozum: "10 SN TAKTIK: 3 + ai = (-4 - i)(bi) = b - 4bi. Buradan b = 3 ve a = -12. a - b = -15." },
+  { id: 105, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 5 (Logaritma)", soru: "ln(a) + ln(b) = ln(a + b) ve ln(a) + 2ln(b) = ln(9a + 9b) ise a kactir?", siklar: ["A) 3/2", "B) 4/3", "C) 9/8", "D) 10/9", "E) 12/11"], cevap: 2, cozum: "10 SN TAKTIK: ab = a + b ve ab^2 = 9(a + b) = 9ab => b = 9. 9a = a + 9 => a = 9/8." },
+  { id: 106, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 6 (Trigonometri)", soru: "0 < x < pi/2 icin (sin x - 2sin^3 x) / [sin(2x) cos x] = 1/4 ise sin(2x) kactir?", siklar: ["A) sqrt(2)/3", "B) 2*sqrt(2)/3", "C) sqrt(2)/4", "D) 3*sqrt(2)/4", "E) sqrt(6)/6"], cevap: 1, cozum: "10 SN TAKTIK: cos(2x) / (2cos^2 x) = 1/4 => 2cos(2x) = (1 + cos 2x)/2 => cos(2x) = 1/3. Dik ucgenden sin(2x) = 2*sqrt(2)/3." },
+  { id: 107, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 7 (Limit)", soru: "lim (x->0) (arcsin x - x) / x^3 kactir?", siklar: ["A) 1/6", "B) 1/3", "C) 1/2", "D) 0", "E) 1"], cevap: 0, cozum: "10 SN TAKTIK: Taylor acilimi: arcsin x = x + x^3/6 + ... Pay x^3/6 olur, x^3 ile sadelesince sonuc 1/6." },
+  { id: 108, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 8 (Kismi Turev)", soru: "f(x, y) = h(x)y^2 + g(y)x^2, fx(0, 1) = 5 ve fy(0, 1) = -2 ise [(x + 1)h(x)]'(0) kactir?", siklar: ["A) 4", "B) 5", "C) 6", "D) 7", "E) 8"], cevap: 0, cozum: "10 SN TAKTIK: fx(0,1) = h'(0) = 5 ve fy(0,1) = 2h(0) = -2 => h(0) = -1. Carpim turevi: h(0) + h'(0) = -1 + 5 = 4." },
+  { id: 109, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 9 (Turev)", soru: "f grafigi g(x) = |2x - 6|'ya x=1 ve x=4'te tegettir. (f o f)'(1) kactir?", siklar: ["A) -6", "B) -4", "C) 0", "D) 2", "E) 8"], cevap: 1, cozum: "10 SN TAKTIK: f(1) = g(1) = 4, f'(1) = -2, f'(4) = 2. Zincir kurali: f'(f(1))*f'(1) = f'(4)*f'(1) = 2*(-2) = -4." },
+  { id: 110, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 10 (Sureklilik)", soru: "x > -2 icin (2x^2 + ax + 2)/(x + 2), x <= -2 icin bx^3 + 5 surekli ise a + b kactir?", siklar: ["A) 5", "B) 6", "C) 7", "D) 8", "E) 9"], cevap: 1, cozum: "10 SN TAKTIK: Pay x=-2'de 0 olmali => a = 5. Limit = -3. -8b + 5 = -3 => b = 1. Toplam a + b = 6." },
+  { id: 111, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 11 (Maks-Min)", soru: "Taban ayritlari 4 ve 6 olan dikdortgen dolap duvara bitisiktir. Koseye degen ipin ayirdigi iki ucgenin alanlari toplami en az kactir?", siklar: ["A) 10", "B) 12", "C) 18", "D) 20", "E) 24"], cevap: 4, cozum: "10 SN TAKTIK: Minimum alan icin ip kosede iki esit parcaya bolunur. Ucgenler (6*4)/2 + (4*6)/2 = 12 + 12 = 24." },
+  { id: 112, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 12 (Ekstremum)", soru: "f(x) = ax^3 + bx^2 + cx (1, 11)'den gecer, (-1, 3)'te artan, disinda azalan ise f(-1) kactir?", siklar: ["A) -5", "B) -6", "C) -7", "D) -8", "E) -9"], cevap: 0, cozum: "10 SN TAKTIK: f'(x) = 3a(x+1)(x-3) => b=-3a, c=-9a. f(1) = -11a = 11 => a=-1, b=3, c=9. f(-1) = 1 + 3 - 9 = -5." },
+  { id: 113, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 13 (Integral)", soru: "Integral (2->e+1) [(2x^2 + ax)/(x - 1)] dx = e^2 + 3e - 3 ise a kactir?", siklar: ["A) e", "B) 1", "C) 0", "D) -1", "E) -e"], cevap: 3, cozum: "10 SN TAKTIK: Polinom bolmesiyle integral: e^2 + 2e - 3 + (a + 2)e = e^2 + 3e - 3 => a + 2 = 1 => a = -1." },
+  { id: 114, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 14 (Integral)", soru: "Integral (0->3) f(x) dx = 2 ise Integral (0->1) x*f(3x^2) dx kactir?", siklar: ["A) 1/2", "B) 1/3", "C) 2/3", "D) 1/4", "E) 3/4"], cevap: 1, cozum: "10 SN TAKTIK: u = 3x^2 => x dx = du/6. Integral = (1/6) * 2 = 1/3." },
+  { id: 115, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 15 (Integralde Alan)", soru: "y = 3x^2 ve y = 2x^3 egrileri arasinda kalan kapali bolgenin alani kactir?", siklar: ["A) 13/16", "B) 27/32", "C) 7/8", "D) 29/32", "E) 15/16"], cevap: 1, cozum: "10 SN TAKTIK: Kesisim x=0 ve x=3/2. Integral (0->3/2) (3x^2 - 2x^3) dx = 27/8 - 81/32 = 27/32." },
+  { id: 116, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 16 (Hacim)", soru: "y = 2*sqrt(x), y = 3 - x ve y-ekseni ile sinirli bolgenin y-ekseni etrafinda donmesiyle olusan hacim kactir?", siklar: ["A) 8pi/15", "B) 11pi/15", "C) 13pi/15", "D) 16pi/15", "E) 19pi/15"], cevap: 1, cozum: "10 SN TAKTIK: Kesisim (1,2). V = pi*[Integral(0->2) (y^4/16) dy + Integral(2->3) (3-y)^2 dy] = pi*(2/5 + 1/3) = 11pi/15." },
+  { id: 117, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 17 (Seriler)", soru: "Pozitif terimli Toplam an yakinsaksa I. Toplam (an)^2, II. Toplam sqrt(an), III. Toplam (-1)^n an hangileri kesin yakinsaktir?", siklar: ["A) Yalniz I", "B) Yalniz II", "C) I ve II", "D) I ve III", "E) II ve III"], cevap: 3, cozum: "10 SN TAKTIK: an -> 0 oldugundan (an)^2 < an (I yakinsak). Mutlak yakinsakliktan III yakinsak. an=1/n^2 icin sqrt(an)=1/n iraksak (II yanlis). Cevap I ve III." },
+  { id: 118, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 18 (Dizi Limiti)", soru: "an = Toplam (k=0->n) [2 / (k^2 + 4k + 3)] dizisinin limiti kactir?", siklar: ["A) 1/2", "B) 3/2", "C) 5/2", "D) 2", "E) 3"], cevap: 1, cozum: "10 SN TAKTIK: 1/(k+1) - 1/(k+3) teleskopik toplamindan ilk iki terim kalir: 1/1 + 1/2 = 3/2." },
+  { id: 119, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 19 (Kumeler)", soru: "s(A \\ (B kesisim C)) = s(B birlesim C), s(A kesisim B) = s((A birlesim B) \\ C), s((A kesisim B) \\ C) = 3, s(A \\ C) = 5 ise s(B) kactir?", siklar: ["A) 2", "B) 3", "C) 4", "D) 5", "E) 6"], cevap: 3, cozum: "10 SN TAKTIK: Venn semasindan uclu kesisim 2, sadece B olan kisim 0 cikar. s(B) = 3 + 2 + 0 = 5." },
+  { id: 120, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 20 (Mantik)", soru: "p: a asal, q: b'nin ikisi a ve 5 olmak uzere 4 pozitif boleni var, r: a tek. (p ve q) => (p' veya r) yanlis ise a + b kactir?", siklar: ["A) 8", "B) 10", "C) 12", "D) 15", "E) 18"], cevap: 2, cozum: "10 SN TAKTIK: p=1, q=1, r=0 => cift asal a = 2. b'nin 4 boleni varsa b = 2 * 5 = 10. a + b = 12." },
+  { id: 121, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 21 (Bagintilar)", soru: "R+ uzerinde (a,b) elemani B <=> b/a tam sayidir bagintisi I. Yansiyan, II. Simetrik, III. Gecisken hangileridir?", siklar: ["A) Yalniz I", "B) Yalniz III", "C) I ve II", "D) I ve III", "E) II ve III"], cevap: 3, cozum: "10 SN TAKTIK: a/a=1 (yansiyan), 4/2 tam ama 2/4 degil (simetrik degil), b/a ve c/b tam ise c/a tam (gecisken). I ve III." },
+  { id: 122, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 22 (Denklik Siniflari)", soru: "10 <= x <= 30 tam sayilarinda rakamlar toplami ayni olanlar denk ise I. 3 elemanli 1 sinif, II. Toplam 11 sinif, III. 1 elemanli 2 sinif hangileri dogru?", siklar: ["A) Yalniz I", "B) I ve II", "C) I ve III", "D) II ve III", "E) I, II ve III"], cevap: 4, cozum: "10 SN TAKTIK: Rakamlar toplami 1'den 11'e 11 sinif vardir. {12,21,30} 3 elemanli; {10} ve {29} 1 elemanlidir. Hepsi dogru." },
+  { id: 123, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 23 (Bolunebilme)", soru: "a + b 4 ile, a - b 8 ile tam bolunuyorsa I. ab 4 ile bolunur, II. a'nin 4'e bolumunden kalan 2'dir, III. b 4 ile bolunur hangileri kesin dogru?", siklar: ["A) Yalniz I", "B) Yalniz II", "C) Yalniz III", "D) I ve III", "E) II ve III"], cevap: 0, cozum: "10 SN TAKTIK: a = 2k+4m ve b = 2k-4m her ikisi de cift oldugundan carpimlari ab daima 4'e bolunur. Yalniz I." },
+  { id: 124, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 24 (Matris Denklemi)", soru: "[1 4 6; 0 1 7; 0 0 k^2-64] * [x; y; z] = [1; -7; k+8] icin I. k=8 tek cozum, II. k=-8 sonsuz cozum, III. Tek cozum yok hangileri dogru?", siklar: ["A) Yalniz I", "B) Yalniz II", "C) Yalniz III", "D) I ve II", "E) I, II ve III"], cevap: 1, cozum: "10 SN TAKTIK: (k^2 - 64)z = k + 8. k = -8 icin 0*z = 0 => sonsuz cozum (II dogru). k = 8 icin cozum yok. Yalniz II." },
+  { id: 125, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 25 (Determinant)", soru: "det([a b 0; b 0 a; 0 a -b]) = det([a b 0; -b a a; 1 0 1]) (a,b > 0) ise a - b kactir?", siklar: ["A) -2", "B) -1", "C) 3", "D) 4", "E) 5"], cevap: 1, cozum: "10 SN TAKTIK: b^3 - a^3 = a^2 + ab + b^2 => (b - a)(a^2 + ab + b^2) = a^2 + ab + b^2 => b - a = 1 => a - b = -1." },
+  { id: 126, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 26 (Lineer Bagimsizlik)", soru: "S = {u, v, w} lineer bagimsizsa I. T = {u-v, v-w, w-u}, II. U = {u+v, v+w, w+u}, III. S'nin tum 2 elemanli alt kumeleri hangileri lineer bagimsizdir?", siklar: ["A) Yalniz II", "B) Yalniz III", "C) I ve III", "D) II ve III", "E) I, II ve III"], cevap: 3, cozum: "10 SN TAKTIK: T'deki uc vektorun toplami 0 oldugundan bagimlidir. U ve 2 elemanli alt kumeler lineer bagimsizdir. Cevap II ve III." },
+  { id: 127, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 27 (Lineer Donusum)", soru: "T(x, y) = (9x + 6y, kx + 8y) lineer donusumu birebirse k hangisi olamaz?", siklar: ["A) 4", "B) 6", "C) 8", "D) 10", "E) 12"], cevap: 4, cozum: "10 SN TAKTIK: det([9, 6; k, 8]) = 72 - 6k != 0 olmali => k != 12." },
+  { id: 128, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 28 (Ozvektor)", soru: "A = [a + 2, -a; 1, 1] matrisinin herhangi iki ozvektoru lineer bagimli ise det(A) + iz(A) kactir?", siklar: ["A) 8", "B) 11", "C) 14", "D) 17", "E) 20"], cevap: 0, cozum: "10 SN TAKTIK: Tek ozdeger (cift katli kok) vardir: Diskriminant = (a + 3)^2 - 4(2a + 2) = (a - 1)^2 = 0 => a = 1. det(A) + iz(A) = 4 + 4 = 8." },
+  { id: 129, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 29 (Bolum Gruplari)", soru: "G = Z2 x Z6 grubunun (1, 2) ile uretilen alt grubu H icin I. H normaldir, II. G/H devirlidir, III. (1, 4)+H mertebesi 3'tur hangileri dogru?", siklar: ["A) Yalniz I", "B) Yalniz II", "C) Yalniz III", "D) I ve II", "E) I ve III"], cevap: 3, cozum: "10 SN TAKTIK: G degismeli oldugundan H normaldir. |H| = 6 => |G/H| = 12/6 = 2 (asal mertebeli grup devirlidir, mertebe 3 olamaz). Cevap I ve II." },
+  { id: 130, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 30 (Ikili Islem)", soru: "(a, b) * (c, d) = (a + c - 1, ad + bc) islemine gore (y, -5) elemaninin tersi (x, -1) ise x * y kactir?", siklar: ["A) -5/2", "B) -5/4", "C) -3/4", "D) 3/4", "E) 5/4"], cevap: 1, cozum: "10 SN TAKTIK: Birim eleman (1, 0). x + y - 1 = 1 ve -y - 5x = 0 => x = -1/2, y = 5/2. Carpim = -5/4." },
+  { id: 131, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 31 (Permutasyon)", soru: "Boylari farkli 6 sporcu 3 onde 3 arkada ve arkadaki her sporcunun onunde kendisinden kisa biri olacak sekilde kac farkli dizilir?", siklar: ["A) 60", "B) 72", "C) 90", "D) 108", "E) 120"], cevap: 2, cozum: "10 SN TAKTIK: [C(6,2)*C(4,2)*C(2,2)] / 3! = 15 farkli eslesme. 3 sutun kendi arasinda 3! = 6 sekilde siralanir: 15 * 6 = 90." },
+  { id: 132, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 32 (Kombinasyon)", soru: "5 kg'lik 3 farkli, 10 kg'lik 3 farkli ve 15 kg'lik 1 paketten ilk dagitimda 30 kg olacak sekilde kac farkli secim yapilir?", siklar: ["A) 12", "B) 15", "C) 16", "D) 18", "E) 20"], cevap: 4, cozum: "10 SN TAKTIK: (15+10+5): 9, (15+5+5+5): 1, (10+10+10): 1, (10+10+5+5): 9. Toplam = 20." },
+  { id: 133, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 33 (Medyan ve Olasilik)", soru: "{7, 9, 11, 13, 15, 17, 19, 21} kumesinden 2 eleman secilip {4, 6, 10, 16, 20, 22} grubuna eklendiginde medyanin degismeme olasiligi kactir?", siklar: ["A) 1/3", "B) 1/4", "C) 1/5", "D) 1/6", "E) 1/7"], cevap: 1, cozum: "10 SN TAKTIK: Eski medyan 13. Toplami 26 veren ikililer ve 13'lu 4 durum ile toplam 7 uygun ikili vardir. 7 / C(8,2) = 7/28 = 1/4." },
+  { id: 134, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 34 (Mod ve Medyan)", soru: "Sirali 1, 4, 4, 7, a, 8, 8, b veri grubunun ortalamasi ve medyani esit, tek modu varsa b/a kactir?", siklar: ["A) 9/7", "B) 9/8", "C) 5/4", "D) 15/7", "E) 5/2"], cevap: 4, cozum: "10 SN TAKTIK: Tek mod icin a = 8. Medyan = 7.5. Ortalama = (40 + b)/8 = 7.5 => b = 20. b/a = 20/8 = 5/2." },
+  { id: 135, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 35 (Medyan)", soru: "Farkli pozitif tam sayilardan olusan {8, k, 20, 12, 4} ve {20, 5, k, 11, 8} gruplarinin medyanlari esitse k'nin alabilecegi degerler toplami kactir?", siklar: ["A) 38", "B) 42", "C) 47", "D) 49", "E) 51"], cevap: 0, cozum: "10 SN TAKTIK: Medyanlari esit kilan k degerleri toplami 38'dir." },
+  { id: 136, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 36 (Beklenen Deger)", soru: "P(X=1/2)=1/2, P(X=a)=a, P(X=b)=b ve E(X) = 7/18 ise a * b kactir?", siklar: ["A) 1/9", "B) 1/12", "C) 1/15", "D) 1/18", "E) 1/21"], cevap: 3, cozum: "10 SN TAKTIK: a + b = 1/2 ve 1/4 + a^2 + b^2 = 7/18 => a^2 + b^2 = 5/36. (a+b)^2 - (a^2+b^2) = 2ab = 1/9 => ab = 1/18." },
+  { id: 137, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 37 (Varyans)", soru: "5 yasinda 10, 6 yasinda 30, 7 yasinda 10 ogrenci arasindan secilen cocugun yasi X ise Var(X) kactir?", siklar: ["A) 0,1", "B) 0,2", "C) 0,3", "D) 0,4", "E) 0,5"], cevap: 3, cozum: "10 SN TAKTIK: Ortalama 6. Var(X) = 0.2*(1) + 0.6*(0) + 0.2*(1) = 0.4." },
+  { id: 138, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 38 (Olasilik Yogunluk)", soru: "0 <= x <= 1 icin f(x) = a + bx olasilik yogunluk fonksiyonu ve E(X) = 7/12 ise a + b kactir?", siklar: ["A) 3/2", "B) 5/2", "C) 7/2", "D) 3/4", "E) 5/4"], cevap: 0, cozum: "10 SN TAKTIK: a + b/2 = 1 ve a/2 + b/3 = 7/12 => b = 1, a = 1/2 => a + b = 3/2." },
+  { id: 139, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 39 (Ucgende Aci)", soru: "m(BAC) = 70, m(ABE) = m(EBC) ve |BC| = |CD| = |DE| ise m(BCE) = x kac derecedir?", siklar: ["A) 30", "B) 35", "C) 40", "D) 45", "E) 50"], cevap: 0, cozum: "10 SN TAKTIK: Aciortay ve ikizkenar ucgenlerin ic-dis aci esitliklerinden x = 30 derece bulunur." },
+  { id: 140, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 40 (Dik Ucgen)", soru: "[AC] dik [BC], [BD] dik [CD], |BC| = 2|AC| = 20 ve |DC| = 2|BD| ise |DE| = x kactir?", siklar: ["A) 2*sqrt(5)", "B) 3*sqrt(5)", "C) 4*sqrt(5)", "D) 5*sqrt(5)", "E) 6*sqrt(5)"], cevap: 1, cozum: "10 SN TAKTIK: |BD| = 4*sqrt(5), |CD| = 8*sqrt(5). Benzerlik oranindan |DE| = 3*sqrt(5)." },
+  { id: 141, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 41 (Dikdortgende Alan)", soru: "ABCD dikdortgeni 4 paralel dogruyla 5 bolgeye ayrilmis; mavi alanlar S, beyaz alanlar 8S ve |AE| = 4 ise |BF| = x kactir?", siklar: ["A) 2", "B) 3", "C) 4", "D) sqrt(3)", "E) 2*sqrt(3)"], cevap: 1, cozum: "10 SN TAKTIK: Alan orani S/(9S) = 1/9 => benzerlik orani 1/3 => |AB| = 12. Simetriden x = 3." },
+  { id: 142, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 42 (Duzgun Sekizgen)", soru: "ABCDEFGH duzgun sekizgeninde m(EGC) = x kac derecedir?", siklar: ["A) 40", "B) 42,5", "C) 45", "D) 47,5", "E) 50"], cevap: 2, cozum: "10 SN TAKTIK: Cevrel cemberde 2 kenarlik yay 90 derecedir; cevre aci x = 90 / 2 = 45." },
+  { id: 143, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 43 (Cemberde Aci)", soru: "Cember uzerinde m(ACD) = 30, m(BAC) = 40 ve |AB| = |CD| ise m(ABC) = x kac derecedir?", siklar: ["A) 75", "B) 80", "C) 85", "D) 90", "E) 95"], cevap: 2, cozum: "10 SN TAKTIK: Esit kirisler arkasindaki yaylar 110'ar derece. x = (60 + 110)/2 = 85." },
+  { id: 144, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 44 (Dairede Alan)", soru: "Dik ucgen icinde |AB| = 18; O merkezli yarim cemberi D'de kesen AC, M merkezli yarim cembere D'de teget ise mavi alan kactir?", siklar: ["A) 8pi - 6*sqrt(3)", "B) 12pi - 6*sqrt(3)", "C) 12pi - 9*sqrt(3)", "D) 16pi - 9*sqrt(3)", "E) 16pi - 12*sqrt(3)"], cevap: 2, cozum: "10 SN TAKTIK: R = 6, r = 3 => merkez aci 120 derece. Alan = 12pi - 9*sqrt(3)." },
+  { id: 145, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 45 (Kati Cisimler)", soru: "Ayriti 6 olan mavi kup ile sari prizmadan kesilen kucuk kupun hacimleri toplami 224 ise sari prizmanin yuzey alani kactir?", siklar: ["A) 64", "B) 68", "C) 72", "D) 76", "E) 80"], cevap: 2, cozum: "10 SN TAKTIK: 224 - 216 = 8 => kucuk ayrit 2. Prizma 2x2x8 => alan = 2(4) + 4(16) = 72." },
+  { id: 146, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 46 (Uzayda Diklik)", soru: "(x-1)/(a+b) = (y-2)/(ab) = (z-3)/(a-b) dogrusu 4x + 5(ab)y + 6z = 7 duzlemine dikse a/b kactir?", siklar: ["A) -2", "B) -3", "C) -4", "D) -5", "E) -6"], cevap: 3, cozum: "10 SN TAKTIK: Oranti sabiti 1/5: (a+b)/4 = (a-b)/6 => 6a + 6b = 4a - 4b => a/b = -5." },
+  { id: 147, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 47 (Analitik Alan)", soru: "n <= x + y <= m, x >= 0, y >= 0 bolgesinin alani 10 ise m * n kactir?", siklar: ["A) 16", "B) 18", "C) 20", "D) 22", "E) 24"], cevap: 4, cozum: "10 SN TAKTIK: (m^2 - n^2)/2 = 10 => m^2 - n^2 = 20 => m = 6, n = 4 => m * n = 24." },
+  { id: 148, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 48 (Uzayda Paralellik)", soru: "x/2 - 1 = y + 1 = 2z - 4 dogrusu ax - (a + 1)y + z = 4 duzlemine paralelse a kactir?", siklar: ["A) -3/2", "B) -4/3", "C) 1/2", "D) 3/4", "E) 1"], cevap: 2, cozum: "10 SN TAKTIK: Dogrultman (2, 1, 1/2) ile normal (a, -a-1, 1) diktir: 2a - a - 1 + 1/2 = 0 => a = 1/2." },
+  { id: 149, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 49 (Simetri)", soru: "y = -2x + c ile y = x (1, 1)'de kesisir. Simetrigi y = ax + b ise a - b + c kactir?", siklar: ["A) 1", "B) 2", "C) 3", "D) 4", "E) 5"], cevap: 0, cozum: "10 SN TAKTIK: c = 3. x ve y yer degisirse y = -1/2 x + 3/2 => a = -1/2, b = 3/2. Sonuc = 1." },
+  { id: 150, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 50 (Ic Teget Cember)", soru: "Koseleri A(-6, 0), B(0, 8) ve C(6, 0) olan ucgenin ic teget cemberinin yaricapi kactir?", siklar: ["A) 1", "B) 2", "C) 3", "D) 4", "E) 5"], cevap: 2, cozum: "10 SN TAKTIK: Alan = u * r => (12 * 8)/2 = 16 * r => 48 = 16r => r = 3." }
 ];
 
 var curExam = "OABT";
-
 function setExam(ex, btn) {
   curExam = ex;
-  var all = document.querySelectorAll(".tab");
-  for (var i = 0; i < all.length; i++) all[i].className = "tab";
-  btn.className = "tab active";
+  var tabs = document.getElementsByClassName("tab");
+  for (var i = 0; i < tabs.length; i++) tabs[i].className = "tab";
+  if (btn) btn.className = "tab active";
   render();
 }
 
 function toggleDeneme(id) {
-  var el = document.getElementById(id);
-  if (el.style.background === "rgb(20, 83, 45)") {
-    el.style.background = "#0b1220";
-    el.style.borderColor = "#334155";
-  } else {
-    el.style.background = "#14532d";
-    el.style.borderColor = "#22c55e";
-  }
+  var b = document.getElementById(id);
+  if (b) b.className = (b.className === "btn-sec active") ? "btn-sec" : "btn-sec active";
 }
 
 function render() {
-  var kVal = document.getElementById("selKonu").value;
-  var yVal = document.getElementById("selYil").value;
-  var box = document.getElementById("list");
+  var konu = document.getElementById("selKonu").value;
+  var yil = document.getElementById("selYil").value;
+  var box = document.getElementById("qList");
   var html = "";
   var count = 0;
 
   for (var i = 0; i < DATA.length; i++) {
     var q = DATA[i];
     if (q.exam !== curExam) continue;
-    if (kVal !== "ALL" && q.konu !== kVal) continue;
-    if (yVal !== "ALL" && q.yil !== yVal) continue;
+    if (konu !== "ALL" && q.konu !== konu) continue;
+    if (yil !== "ALL" && q.yil !== yil) continue;
     count++;
 
     html += '<div class="card">';
