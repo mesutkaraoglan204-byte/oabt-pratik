@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OABT Ilkmat 10 Sn Pratik</title>
+<style>
+  body { margin: 0; font-family: sans-serif; background: #0f172a; color: #f8fafc; padding-bottom: 90px; }
+  header { position: sticky; top: 0; z-index: 50; background: #0f172a; border-bottom: 1px solid #334155; padding: 10px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .brand { font-weight: bold; color: #38bdf8; font-size: 15px; }
+  .timer { background: #1e293b; padding: 5px 8px; border-radius: 8px; border: 1px solid #334155; font-size: 13px; font-weight: bold; }
+  .timer button { background: #38bdf8; color: #0f172a; border: none; border-radius: 5px; padding: 4px 8px; font-weight: bold; margin-left: 4px; cursor: pointer; }
+  .tabs { display: flex; gap: 5px; overflow-x: auto; }
+  .tab { flex: 1; background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 8px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; }
+  .tab.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+  .wrap { max-width: 800px; margin: 0 auto; padding: 12px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .filters { display: flex; gap: 8px; margin-bottom: 10px; }
+  select { flex: 1; background: #1e293b; color: #fff; border: 1px solid #334155; padding: 10px; border-radius: 8px; font-size: 13px; }
+  .opt { display: block; width: 100%; text-align: left; background: #0f172a; color: #f8fafc; border: 1px solid #334155; padding: 10px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; cursor: pointer; }
+  .opt.ok { background: #14532d; border-color: #22c55e; color: #bbf7d0; font-weight: bold; }
+  .opt.no { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
+  .btn-fast { background: #22c55e; color: #052e16; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 13px; margin-top: 4px; cursor: pointer; }
+  .btn-sec { background: #0b1220; color: #f8fafc; border: 1px solid #334155; padding: 8px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+  .btn-sec.active { background: #38bdf8; color: #0f172a; font-weight: bold; }
+  .sol { display: none; margin-top: 10px; background: #0b1220; border-left: 4px solid #22c55e; padding: 10px; border-radius: 6px; font-size: 13px; line-height: 1.5; color: #cbd5e1; }
+  .sol.show { display: block; }
+  .fab { position: fixed; bottom: 16px; right: 16px; z-index: 60; background: #38bdf8; color: #0f172a; border: none; padding: 12px 16px; border-radius: 99px; font-weight: bold; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); cursor: pointer; }
+  .pad { display: none; position: fixed; bottom: 0; left: 0; right: 0; height: 46vh; background: #ffffff; z-index: 70; border-top: 3px solid #38bdf8; flex-direction: column; }
+  .pad.show { display: flex; }
+  .pad-bar { background: #1e293b; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; }
+  .pad-bar button { background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; margin-left: 4px; cursor: pointer; }
+  canvas { flex: 1; width: 100%; height: 100%; touch-action: none; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 18px 18px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">10 Sn OABT Pratik</div>
+    <div class="timer">
+      <span id="tDisp">90:00</span>
+      <button type="button" onclick="toggleTimer()">Baslat</button>
+      <button type="button" onclick="resetTimer()" style="background:#334155;color:#fff;">Sifirla</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button type="button" class="tab active" id="tab-OABT" onclick="setExam('OABT', this)">OABT Ilkmat</button>
+    <button type="button" class="tab" id="tab-TYT" onclick="setExam('TYT', this)">TYT Mat</button>
+    <button type="button" class="tab" id="tab-AYT" onclick="setExam('AYT', this)">AYT Mat</button>
+    <button type="button" class="tab" id="tab-DIGER" onclick="setExam('DIGER', this)">Diger</button>
+  </div>
+</header>
+<div class="wrap">
+  <div id="errBox" style="display:none;background:#7f1d1d;color:#fecaca;padding:10px;border-radius:8px;margin-bottom:10px;font-size:13px;"></div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+    <span style="font-size:13px;font-weight:bold;">Haftalik 3 Deneme:</span>
+    <div>
+      <button type="button" class="btn-sec" id="d1" onclick="toggleDeneme('d1')">1. Deneme</button>
+      <button type="button" class="btn-sec" id="d2" onclick="toggleDeneme('d2')">2. Deneme</button>
+      <button type="button" class="btn-sec" id="d3" onclick="toggleDeneme('d3')">3. Deneme</button>
+    </div>
+  </div>
+  <div class="filters">
+    <select id="selKonu" onchange="render()">
+      <option value="ALL">Tum Konular</option>
+      <option value="Istatistik ve Olasilik">Istatistik ve Olasilik</option>
+      <option value="Analiz">Analiz (Limit-Turev-Integral)</option>
+      <option value="Lineer Cebir">Lineer Cebir</option>
+      <option value="Geometri">Geometri ve Analitik</option>
+    </select>
+    <select id="selYil" onchange="render()">
+      <option value="ALL">Tum Yillar (2013-2026)</option>
+      <option value="2026">2026 Cikmis Sorular (50 Soru)</option>
+      <option value="2025">2025 Cikmis Sorular</option>
+    </select>
+  </div>
+  <div id="qList"></div>
+</div>
+<button type="button" class="fab" onclick="togglePad()">Cozum Tahtasi</button>
+<div class="pad" id="padBox">
+  <div class="pad-bar">
+    <span style="font-size:13px;font-weight:bold;color:#38bdf8;">Kalem & Karalama</span>
+    <div>
+      <button type="button" onclick="setPen('#0f172a', 2.5)">Siyah</button>
+      <button type="button" onclick="setPen('#2563eb', 2.5)">Mavi</button>
+      <button type="button" onclick="setPen('#ef4444', 2.5)">Kirmizi</button>
+      <button type="button" onclick="setPen('#ffffff', 22)">Silgi</button>
+      <button type="button" onclick="clearPad()" style="background:#dc2626;">Temizle</button>
+      <button type="button" onclick="togglePad()" style="background:#38bdf8;color:#0f172a;font-weight:bold;">Kapat</button>
+    </div>
+  </div>
+  <canvas id="cv"></canvas>
+</div>
+<script>
+window.onerror = function(msg, url, line) {
+  var b = document.getElementById("errBox");
+  if (b) { b.style.display = "block"; b.innerHTML = "JS Hatasi: " + msg + " (Satir: " + line + ")"; }
+};
+var DATA = [
+  { id: 101, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 1 (Esitsizlik)", soru: "(9 - 7x) / [(x - 2)(x + 1)] <= -1 esitsizligini saglayan x tam sayilarinin toplami kactir?", siklar: ["A) 18", "B) 20", "C) 22", "D) 24", "E) 26"], cevap: 4, cozum: "10 SN TAKTIK: -1'i sola atip payda esitle: (x - 1)(x - 7) / [(x - 2)(x + 1)] <= 0. Negatif araliklar: (-1, 1] ve (2, 7]. Tam sayilar: 0, 1, 3, 4, 5, 6, 7. Toplam = 26." },
+  { id: 102, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 2 (Parabol)", soru: "y = x^2 - 2x ve y = -x^2 + 4x - 3 parabollerinin tepe noktalarindan gecen dogru y = ax + b ise a^2 + b^2 kactir?", siklar: ["A) 2", "B) 5", "C) 8", "D) 10", "E) 13"], cevap: 4, cozum: "10 SN TAKTIK: Tepe noktalari T1(1, -1) ve T2(2, 1). Egim a = 2. (2, 1) noktasindan b = -3. a^2 + b^2 = 4 + 9 = 13." },
+  { id: 103, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 3 (Kumeler)", soru: "A = {-1, 0, 1, a, b}, B = {0, 4, c, d}, b elemani (A kesisim B). f: A -> B, f(x) = x^2 ise c + d - a kactir?", siklar: ["A) 13", "B) 14", "C) 15", "D) 16", "E) 17"], cevap: 2, cozum: "10 SN TAKTIK: f(-1)=1 => c=1. b elemani (A kesisim B) => b=4. f(4)=16 => d=16. f(a)=a^2=4 => a=2. c + d - a = 1 + 16 - 2 = 15." },
+  { id: 104, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 4 (Karmasik Sayilar)", soru: "(3 + ai) / (bi) = -4 - i ise a - b kactir?", siklar: ["A) -15", "B) -12", "C) -10", "D) -8", "E) -6"], cevap: 0, cozum: "10 SN TAKTIK: 3 + ai = (-4 - i)(bi) = b - 4bi. Buradan b = 3 ve a = -12. a - b = -15." },
+  { id: 105, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 5 (Logaritma)", soru: "ln(a) + ln(b) = ln(a + b) ve ln(a) + 2ln(b) = ln(9a + 9b) ise a kactir?", siklar: ["A) 3/2", "B) 4/3", "C) 9/8", "D) 10/9", "E) 12/11"], cevap: 2, cozum: "10 SN TAKTIK: ab = a + b ve ab^2 = 9(a + b) = 9ab => b = 9. 9a = a + 9 => a = 9/8." },
+  { id: 106, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 6 (Trigonometri)", soru: "0 < x < pi/2 icin (sin x - 2sin^3 x) / [sin(2x) cos x] = 1/4 ise sin(2x) kactir?", siklar: ["A) sqrt(2)/3", "B) 2*sqrt(2)/3", "C) sqrt(2)/4", "D) 3*sqrt(2)/4", "E) sqrt(6)/6"], cevap: 1, cozum: "10 SN TAKTIK: cos(2x) / (2cos^2 x) = 1/4 => 2cos(2x) = (1 + cos 2x)/2 => cos(2x) = 1/3. Dik ucgenden sin(2x) = 2*sqrt(2)/3." },
+  { id: 107, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 7 (Limit)", soru: "lim (x->0) (arcsin x - x) / x^3 kactir?", siklar: ["A) 1/6", "B) 1/3", "C) 1/2", "D) 0", "E) 1"], cevap: 0, cozum: "10 SN TAKTIK: Taylor acilimi: arcsin x = x + x^3/6 + ... Pay x^3/6 olur, x^3 ile sadelesince sonuc 1/6." },
+  { id: 108, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 8 (Kismi Turev)", soru: "f(x, y) = h(x)y^2 + g(y)x^2, fx(0, 1) = 5 ve fy(0, 1) = -2 ise [(x + 1)h(x)]'(0) kactir?", siklar: ["A) 4", "B) 5", "C) 6", "D) 7", "E) 8"], cevap: 0, cozum: "10 SN TAKTIK: fx(0,1) = h'(0) = 5 ve fy(0,1) = 2h(0) = -2 => h(0) = -1. Carpim turevi: h(0) + h'(0) = -1 + 5 = 4." },
+  { id: 109, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 9 (Turev)", soru: "f grafigi g(x) = |2x - 6|'ya x=1 ve x=4'te tegettir. (f o f)'(1) kactir?", siklar: ["A) -6", "B) -4", "C) 0", "D) 2", "E) 8"], cevap: 1, cozum: "10 SN TAKTIK: f(1) = g(1) = 4, f'(1) = -2, f'(4) = 2. Zincir kurali: f'(f(1))*f'(1) = f'(4)*f'(1) = 2*(-2) = -4." },
+  { id: 110, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 10 (Sureklilik)", soru: "x > -2 icin (2x^2 + ax + 2)/(x + 2), x <= -2 icin bx^3 + 5 surekli ise a + b kactir?", siklar: ["A) 5", "B) 6", "C) 7", "D) 8", "E) 9"], cevap: 1, cozum: "10 SN TAKTIK: Pay x=-2'de 0 olmali => a = 5. Limit = -3. -8b + 5 = -3 => b = 1. Toplam a + b = 6." },
+  { id: 111, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 11 (Maks-Min)", soru: "Taban ayritlari 4 ve 6 olan dikdortgen dolap duvara bitisiktir. Koseye degen ipin ayirdigi iki ucgenin alanlari toplami en az kactir?", siklar: ["A) 10", "B) 12", "C) 18", "D) 20", "E) 24"], cevap: 4, cozum: "10 SN TAKTIK: Minimum alan icin ip kosede iki esit parcaya bolunur. Ucgenler (6*4)/2 + (4*6)/2 = 12 + 12 = 24." },
+  { id: 112, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 12 (Ekstremum)", soru: "f(x) = ax^3 + bx^2 + cx (1, 11)'den gecer, (-1, 3)'te artan, disinda azalan ise f(-1) kactir?", siklar: ["A) -5", "B) -6", "C) -7", "D) -8", "E) -9"], cevap: 0, cozum: "10 SN TAKTIK: f'(x) = 3a(x+1)(x-3) => b=-3a, c=-9a. f(1) = -11a = 11 => a=-1, b=3, c=9. f(-1) = 1 + 3 - 9 = -5." },
+  { id: 113, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 13 (Integral)", soru: "Integral (2->e+1) [(2x^2 + ax)/(x - 1)] dx = e^2 + 3e - 3 ise a kactir?", siklar: ["A) e", "B) 1", "C) 0", "D) -1", "E) -e"], cevap: 3, cozum: "10 SN TAKTIK: Polinom bolmesiyle integral: e^2 + 2e - 3 + (a + 2)e = e^2 + 3e - 3 => a + 2 = 1 => a = -1." },
+  { id: 114, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 14 (Integral)", soru: "Integral (0->3) f(x) dx = 2 ise Integral (0->1) x*f(3x^2) dx kactir?", siklar: ["A) 1/2", "B) 1/3", "C) 2/3", "D) 1/4", "E) 3/4"], cevap: 1, cozum: "10 SN TAKTIK: u = 3x^2 => x dx = du/6. Integral = (1/6) * 2 = 1/3." },
+  { id: 115, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 15 (Integralde Alan)", soru: "y = 3x^2 ve y = 2x^3 egrileri arasinda kalan kapali bolgenin alani kactir?", siklar: ["A) 13/16", "B) 27/32", "C) 7/8", "D) 29/32", "E) 15/16"], cevap: 1, cozum: "10 SN TAKTIK: Kesisim x=0 ve x=3/2. Integral (0->3/2) (3x^2 - 2x^3) dx = 27/8 - 81/32 = 27/32." },
+  { id: 116, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 16 (Hacim)", soru: "y = 2*sqrt(x), y = 3 - x ve y-ekseni ile sinirli bolgenin y-ekseni etrafinda donmesiyle olusan hacim kactir?", siklar: ["A) 8pi/15", "B) 11pi/15", "C) 13pi/15", "D) 16pi/15", "E) 19pi/15"], cevap: 1, cozum: "10 SN TAKTIK: Kesisim (1,2). V = pi*[Integral(0->2) (y^4/16) dy + Integral(2->3) (3-y)^2 dy] = pi*(2/5 + 1/3) = 11pi/15." },
+  { id: 117, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 17 (Seriler)", soru: "Pozitif terimli Toplam an yakinsaksa I. Toplam (an)^2, II. Toplam sqrt(an), III. Toplam (-1)^n an hangileri kesin yakinsaktir?", siklar: ["A) Yalniz I", "B) Yalniz II", "C) I ve II", "D) I ve III", "E) II ve III"], cevap: 3, cozum: "10 SN TAKTIK: an -> 0 oldugundan (an)^2 < an (I yakinsak). Mutlak yakinsakliktan III yakinsak. an=1/n^2 icin sqrt(an)=1/n iraksak (II yanlis). Cevap I ve III." },
+  { id: 118, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 18 (Dizi Limiti)", soru: "an = Toplam (k=0->n) [2 / (k^2 + 4k + 3)] dizisinin limiti kactir?", siklar: ["A) 1/2", "B) 3/2", "C) 5/2", "D) 2", "E) 3"], cevap: 1, cozum: "10 SN TAKTIK: 1/(k+1) - 1/(k+3) teleskopik toplamindan ilk iki terim kalir: 1/1 + 1/2 = 3/2." },
+  { id: 119, exam: "OABT", yil: "2026", konu: "Analiz", baslik: "2026 OABT - Soru 19 (Kumeler)", soru: "s(A \\ (B kesisim C)) = s(B birlesim C), s(A kesisim B) = s((A birlesim B) \\ C), s((A kesisim B) \\ C) = 3, s(A \\ C) = 5 ise s(B) kactir?", siklar: ["A) 2", "B) 3", "C) 4", "D) 5", "E) 6"], cevap: 3, cozum: "10 SN TAKTIK: Venn semasindan uclu kesisim 2, sadece B olan kisim 0 cikar. s(B) = 3 + 2 + 0 = 5." },
+  { id: 120, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 20 (Mantik)", soru: "p: a asal, q: b'nin ikisi a ve 5 olmak uzere 4 pozitif boleni var, r: a tek. (p ve q) => (p' veya r) yanlis ise a + b kactir?", siklar: ["A) 8", "B) 10", "C) 12", "D) 15", "E) 18"], cevap: 2, cozum: "10 SN TAKTIK: p=1, q=1, r=0 => cift asal a = 2. b'nin 4 boleni varsa b = 2 * 5 = 10. a + b = 12." },
+  { id: 121, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 21 (Bagintilar)", soru: "R+ uzerinde (a,b) elemani B <=> b/a tam sayidir bagintisi I. Yansiyan, II. Simetrik, III. Gecisken hangileridir?", siklar: ["A) Yalniz I", "B) Yalniz III", "C) I ve II", "D) I ve III", "E) II ve III"], cevap: 3, cozum: "10 SN TAKTIK: a/a=1 (yansiyan), 4/2 tam ama 2/4 degil (simetrik degil), b/a ve c/b tam ise c/a tam (gecisken). I ve III." },
+  { id: 122, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 22 (Denklik Siniflari)", soru: "10 <= x <= 30 tam sayilarinda rakamlar toplami ayni olanlar denk ise I. 3 elemanli 1 sinif, II. Toplam 11 sinif, III. 1 elemanli 2 sinif hangileri dogru?", siklar: ["A) Yalniz I", "B) I ve II", "C) I ve III", "D) II ve III", "E) I, II ve III"], cevap: 4, cozum: "10 SN TAKTIK: Rakamlar toplami 1'den 11'e 11 sinif vardir. {12,21,30} 3 elemanli; {10} ve {29} 1 elemanlidir. Hepsi dogru." },
+  { id: 123, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 23 (Bolunebilme)", soru: "a + b 4 ile, a - b 8 ile tam bolunuyorsa I. ab 4 ile bolunur, II. a'nin 4'e bolumunden kalan 2'dir, III. b 4 ile bolunur hangileri kesin dogru?", siklar: ["A) Yalniz I", "B) Yalniz II", "C) Yalniz III", "D) I ve III", "E) II ve III"], cevap: 0, cozum: "10 SN TAKTIK: a = 2k+4m ve b = 2k-4m her ikisi de cift oldugundan carpimlari ab daima 4'e bolunur. Yalniz I." },
+  { id: 124, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 24 (Matris Denklemi)", soru: "[1 4 6; 0 1 7; 0 0 k^2-64] * [x; y; z] = [1; -7; k+8] icin I. k=8 tek cozum, II. k=-8 sonsuz cozum, III. Tek cozum yok hangileri dogru?", siklar: ["A) Yalniz I", "B) Yalniz II", "C) Yalniz III", "D) I ve II", "E) I, II ve III"], cevap: 1, cozum: "10 SN TAKTIK: (k^2 - 64)z = k + 8. k = -8 icin 0*z = 0 => sonsuz cozum (II dogru). k = 8 icin cozum yok. Yalniz II." },
+  { id: 125, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 25 (Determinant)", soru: "det([a b 0; b 0 a; 0 a -b]) = det([a b 0; -b a a; 1 0 1]) (a,b > 0) ise a - b kactir?", siklar: ["A) -2", "B) -1", "C) 3", "D) 4", "E) 5"], cevap: 1, cozum: "10 SN TAKTIK: b^3 - a^3 = a^2 + ab + b^2 => (b - a)(a^2 + ab + b^2) = a^2 + ab + b^2 => b - a = 1 => a - b = -1." },
+  { id: 126, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 26 (Lineer Bagimsizlik)", soru: "S = {u, v, w} lineer bagimsizsa I. T = {u-v, v-w, w-u}, II. U = {u+v, v+w, w+u}, III. S'nin tum 2 elemanli alt kumeleri hangileri lineer bagimsizdir?", siklar: ["A) Yalniz II", "B) Yalniz III", "C) I ve III", "D) II ve III", "E) I, II ve III"], cevap: 3, cozum: "10 SN TAKTIK: T'deki uc vektorun toplami 0 oldugundan bagimlidir. U ve 2 elemanli alt kumeler lineer bagimsizdir. Cevap II ve III." },
+  { id: 127, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 27 (Lineer Donusum)", soru: "T(x, y) = (9x + 6y, kx + 8y) lineer donusumu birebirse k hangisi olamaz?", siklar: ["A) 4", "B) 6", "C) 8", "D) 10", "E) 12"], cevap: 4, cozum: "10 SN TAKTIK: det([9, 6; k, 8]) = 72 - 6k != 0 olmali => k != 12." },
+  { id: 128, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 28 (Ozvektor)", soru: "A = [a + 2, -a; 1, 1] matrisinin herhangi iki ozvektoru lineer bagimli ise det(A) + iz(A) kactir?", siklar: ["A) 8", "B) 11", "C) 14", "D) 17", "E) 20"], cevap: 0, cozum: "10 SN TAKTIK: Tek ozdeger (cift katli kok) vardir: Diskriminant = (a + 3)^2 - 4(2a + 2) = (a - 1)^2 = 0 => a = 1. det(A) + iz(A) = 4 + 4 = 8." },
+  { id: 129, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 29 (Bolum Gruplari)", soru: "G = Z2 x Z6 grubunun (1, 2) ile uretilen alt grubu H icin I. H normaldir, II. G/H devirlidir, III. (1, 4)+H mertebesi 3'tur hangileri dogru?", siklar: ["A) Yalniz I", "B) Yalniz II", "C) Yalniz III", "D) I ve II", "E) I ve III"], cevap: 3, cozum: "10 SN TAKTIK: G degismeli oldugundan H normaldir. |H| = 6 => |G/H| = 12/6 = 2 (asal mertebeli grup devirlidir, mertebe 3 olamaz). Cevap I ve II." },
+  { id: 130, exam: "OABT", yil: "2026", konu: "Lineer Cebir", baslik: "2026 OABT - Soru 30 (Ikili Islem)", soru: "(a, b) * (c, d) = (a + c - 1, ad + bc) islemine gore (y, -5) elemaninin tersi (x, -1) ise x * y kactir?", siklar: ["A) -5/2", "B) -5/4", "C) -3/4", "D) 3/4", "E) 5/4"], cevap: 1, cozum: "10 SN TAKTIK: Birim eleman (1, 0). x + y - 1 = 1 ve -y - 5x = 0 => x = -1/2, y = 5/2. Carpim = -5/4." },
+  { id: 131, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 31 (Permutasyon)", soru: "Boylari farkli 6 sporcu 3 onde 3 arkada ve arkadaki her sporcunun onunde kendisinden kisa biri olacak sekilde kac farkli dizilir?", siklar: ["A) 60", "B) 72", "C) 90", "D) 108", "E) 120"], cevap: 2, cozum: "10 SN TAKTIK: [C(6,2)*C(4,2)*C(2,2)] / 3! = 15 farkli eslesme. 3 sutun kendi arasinda 3! = 6 sekilde siralanir: 15 * 6 = 90." },
+  { id: 132, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 32 (Kombinasyon)", soru: "5 kg'lik 3 farkli, 10 kg'lik 3 farkli ve 15 kg'lik 1 paketten ilk dagitimda 30 kg olacak sekilde kac farkli secim yapilir?", siklar: ["A) 12", "B) 15", "C) 16", "D) 18", "E) 20"], cevap: 4, cozum: "10 SN TAKTIK: (15+10+5): 9, (15+5+5+5): 1, (10+10+10): 1, (10+10+5+5): 9. Toplam = 20." },
+  { id: 133, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 33 (Medyan ve Olasilik)", soru: "{7, 9, 11, 13, 15, 17, 19, 21} kumesinden 2 eleman secilip {4, 6, 10, 16, 20, 22} grubuna eklendiginde medyanin degismeme olasiligi kactir?", siklar: ["A) 1/3", "B) 1/4", "C) 1/5", "D) 1/6", "E) 1/7"], cevap: 1, cozum: "10 SN TAKTIK: Eski medyan 13. Toplami 26 veren ikililer ve 13'lu 4 durum ile toplam 7 uygun ikili vardir. 7 / C(8,2) = 7/28 = 1/4." },
+  { id: 134, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 34 (Mod ve Medyan)", soru: "Sirali 1, 4, 4, 7, a, 8, 8, b veri grubunun ortalamasi ve medyani esit, tek modu varsa b/a kactir?", siklar: ["A) 9/7", "B) 9/8", "C) 5/4", "D) 15/7", "E) 5/2"], cevap: 4, cozum: "10 SN TAKTIK: Tek mod icin a = 8. Medyan = 7.5. Ortalama = (40 + b)/8 = 7.5 => b = 20. b/a = 20/8 = 5/2." },
+  { id: 135, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 35 (Medyan)", soru: "Farkli pozitif tam sayilardan olusan {8, k, 20, 12, 4} ve {20, 5, k, 11, 8} gruplarinin medyanlari esitse k'nin alabilecegi degerler toplami kactir?", siklar: ["A) 38", "B) 42", "C) 47", "D) 49", "E) 51"], cevap: 0, cozum: "10 SN TAKTIK: Medyanlari esit kilan k degerleri toplami 38'dir." },
+  { id: 136, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 36 (Beklenen Deger)", soru: "P(X=1/2)=1/2, P(X=a)=a, P(X=b)=b ve E(X) = 7/18 ise a * b kactir?", siklar: ["A) 1/9", "B) 1/12", "C) 1/15", "D) 1/18", "E) 1/21"], cevap: 3, cozum: "10 SN TAKTIK: a + b = 1/2 ve 1/4 + a^2 + b^2 = 7/18 => a^2 + b^2 = 5/36. (a+b)^2 - (a^2+b^2) = 2ab = 1/9 => ab = 1/18." },
+  { id: 137, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 37 (Varyans)", soru: "5 yasinda 10, 6 yasinda 30, 7 yasinda 10 ogrenci arasindan secilen cocugun yasi X ise Var(X) kactir?", siklar: ["A) 0,1", "B) 0,2", "C) 0,3", "D) 0,4", "E) 0,5"], cevap: 3, cozum: "10 SN TAKTIK: Ortalama 6. Var(X) = 0.2*(1) + 0.6*(0) + 0.2*(1) = 0.4." },
+  { id: 138, exam: "OABT", yil: "2026", konu: "Istatistik ve Olasilik", baslik: "2026 OABT - Soru 38 (Olasilik Yogunluk)", soru: "0 <= x <= 1 icin f(x) = a + bx olasilik yogunluk fonksiyonu ve E(X) = 7/12 ise a + b kactir?", siklar: ["A) 3/2", "B) 5/2", "C) 7/2", "D) 3/4", "E) 5/4"], cevap: 0, cozum: "10 SN TAKTIK: a + b/2 = 1 ve a/2 + b/3 = 7/12 => b = 1, a = 1/2 => a + b = 3/2." },
+  { id: 139, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 39 (Ucgende Aci)", soru: "m(BAC) = 70, m(ABE) = m(EBC) ve |BC| = |CD| = |DE| ise m(BCE) = x kac derecedir?", siklar: ["A) 30", "B) 35", "C) 40", "D) 45", "E) 50"], cevap: 0, cozum: "10 SN TAKTIK: Aciortay ve ikizkenar ucgenlerin ic-dis aci esitliklerinden x = 30 derece bulunur." },
+  { id: 140, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 40 (Dik Ucgen)", soru: "[AC] dik [BC], [BD] dik [CD], |BC| = 2|AC| = 20 ve |DC| = 2|BD| ise |DE| = x kactir?", siklar: ["A) 2*sqrt(5)", "B) 3*sqrt(5)", "C) 4*sqrt(5)", "D) 5*sqrt(5)", "E) 6*sqrt(5)"], cevap: 1, cozum: "10 SN TAKTIK: |BD| = 4*sqrt(5), |CD| = 8*sqrt(5). Benzerlik oranindan |DE| = 3*sqrt(5)." },
+  { id: 141, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 41 (Dikdortgende Alan)", soru: "ABCD dikdortgeni 4 paralel dogruyla 5 bolgeye ayrilmis; mavi alanlar S, beyaz alanlar 8S ve |AE| = 4 ise |BF| = x kactir?", siklar: ["A) 2", "B) 3", "C) 4", "D) sqrt(3)", "E) 2*sqrt(3)"], cevap: 1, cozum: "10 SN TAKTIK: Alan orani S/(9S) = 1/9 => benzerlik orani 1/3 => |AB| = 12. Simetriden x = 3." },
+  { id: 142, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 42 (Duzgun Sekizgen)", soru: "ABCDEFGH duzgun sekizgeninde m(EGC) = x kac derecedir?", siklar: ["A) 40", "B) 42,5", "C) 45", "D) 47,5", "E) 50"], cevap: 2, cozum: "10 SN TAKTIK: Cevrel cemberde 2 kenarlik yay 90 derecedir; cevre aci x = 90 / 2 = 45." },
+  { id: 143, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 43 (Cemberde Aci)", soru: "Cember uzerinde m(ACD) = 30, m(BAC) = 40 ve |AB| = |CD| ise m(ABC) = x kac derecedir?", siklar: ["A) 75", "B) 80", "C) 85", "D) 90", "E) 95"], cevap: 2, cozum: "10 SN TAKTIK: Esit kirisler arkasindaki yaylar 110'ar derece. x = (60 + 110)/2 = 85." },
+  { id: 144, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 44 (Dairede Alan)", soru: "Dik ucgen icinde |AB| = 18; O merkezli yarim cemberi D'de kesen AC, M merkezli yarim cembere D'de teget ise mavi alan kactir?", siklar: ["A) 8pi - 6*sqrt(3)", "B) 12pi - 6*sqrt(3)", "C) 12pi - 9*sqrt(3)", "D) 16pi - 9*sqrt(3)", "E) 16pi - 12*sqrt(3)"], cevap: 2, cozum: "10 SN TAKTIK: R = 6, r = 3 => merkez aci 120 derece. Alan = 12pi - 9*sqrt(3)." },
+  { id: 145, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 45 (Kati Cisimler)", soru: "Ayriti 6 olan mavi kup ile sari prizmadan kesilen kucuk kupun hacimleri toplami 224 ise sari prizmanin yuzey alani kactir?", siklar: ["A) 64", "B) 68", "C) 72", "D) 76", "E) 80"], cevap: 2, cozum: "10 SN TAKTIK: 224 - 216 = 8 => kucuk ayrit 2. Prizma 2x2x8 => alan = 2(4) + 4(16) = 72." },
+  { id: 146, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 46 (Uzayda Diklik)", soru: "(x-1)/(a+b) = (y-2)/(ab) = (z-3)/(a-b) dogrusu 4x + 5(ab)y + 6z = 7 duzlemine dikse a/b kactir?", siklar: ["A) -2", "B) -3", "C) -4", "D) -5", "E) -6"], cevap: 3, cozum: "10 SN TAKTIK: Oranti sabiti 1/5: (a+b)/4 = (a-b)/6 => 6a + 6b = 4a - 4b => a/b = -5." },
+  { id: 147, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 47 (Analitik Alan)", soru: "n <= x + y <= m, x >= 0, y >= 0 bolgesinin alani 10 ise m * n kactir?", siklar: ["A) 16", "B) 18", "C) 20", "D) 22", "E) 24"], cevap: 4, cozum: "10 SN TAKTIK: (m^2 - n^2)/2 = 10 => m^2 - n^2 = 20 => m = 6, n = 4 => m * n = 24." },
+  { id: 148, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 48 (Uzayda Paralellik)", soru: "x/2 - 1 = y + 1 = 2z - 4 dogrusu ax - (a + 1)y + z = 4 duzlemine paralelse a kactir?", siklar: ["A) -3/2", "B) -4/3", "C) 1/2", "D) 3/4", "E) 1"], cevap: 2, cozum: "10 SN TAKTIK: Dogrultman (2, 1, 1/2) ile normal (a, -a-1, 1) diktir: 2a - a - 1 + 1/2 = 0 => a = 1/2." },
+  { id: 149, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 49 (Simetri)", soru: "y = -2x + c ile y = x (1, 1)'de kesisir. Simetrigi y = ax + b ise a - b + c kactir?", siklar: ["A) 1", "B) 2", "C) 3", "D) 4", "E) 5"], cevap: 0, cozum: "10 SN TAKTIK: c = 3. x ve y yer degisirse y = -1/2 x + 3/2 => a = -1/2, b = 3/2. Sonuc = 1." },
+  { id: 150, exam: "OABT", yil: "2026", konu: "Geometri", baslik: "2026 OABT - Soru 50 (Ic Teget Cember)", soru: "Koseleri A(-6, 0), B(0, 8) ve C(6, 0) olan ucgenin ic teget cemberinin yaricapi kactir?", siklar: ["A) 1", "B) 2", "C) 3", "D) 4", "E) 5"], cevap: 2, cozum: "10 SN TAKTIK: Alan = u * r => (12 * 8)/2 = 16 * r => 48 = 16r => r = 3." }
+];
+
+var curExam = "OABT";
+function setExam(ex, btn) {
+  curExam = ex;
+  var tabs = document.getElementsByClassName("tab");
+  for (var i = 0; i < tabs.length; i++) tabs[i].className = "tab";
+  if (btn) btn.className = "tab active";
+  render();
+}
+
+function toggleDeneme(id) {
+  var b = document.getElementById(id);
+  if (b) b.className = (b.className === "btn-sec active") ? "btn-sec" : "btn-sec active";
+}
+
+function render() {
+  var konu = document.getElementById("selKonu").value;
+  var yil = document.getElementById("selYil").value;
+  var box = document.getElementById("qList");
+  var html = "";
+  var count = 0;
+
+  for (var i = 0; i < DATA.length; i++) {
+    var q = DATA[i];
+    if (q.exam !== curExam) continue;
+    if (konu !== "ALL" && q.konu !== konu) continue;
+    if (yil !== "ALL" && q.yil !== yil) continue;
+    count++;
+
+    html += '<div class="card">';
+    html += '<div style="font-size:12px;color:#38bdf8;font-weight:bold;margin-bottom:6px;">' + q.baslik + ' (' + q.konu + ')</div>';
+    html += '<div style="font-size:15px;line-height:1.5;margin-bottom:10px;">' + q.soru + '</div>';
+    for (var s = 0; s < q.siklar.length; s++) {
+      html += '<button type="button" class="opt" id="opt_' + q.id + '_' + s + '" onclick="checkOpt(' + q.id + ',' + s + ',' + q.cevap + ')">' + q.siklar[s] + '</button>';
+    }
+    html += '<button type="button" class="btn-fast" onclick="toggleSol(' + q.id + ')">10 Saniyede Coz</button>';
+    html += '<div class="sol" id="sol_' + q.id + '">' + q.cozum + '</div>';
+    html += '</div>';
+  }
+
+  if (count === 0) {
+    html = '<div class="card" style="text-align:center;color:#94a3b8;">Bu secim icin henuz soru yuklenmedi.</div>';
+  }
+  box.innerHTML = html;
+}
+
+function checkOpt(qid, chosen, correct) {
+  for (var i = 0; i < 5; i++) {
+    var b = document.getElementById("opt_" + qid + "_" + i);
+    if (!b) continue;
+    b.className = "opt";
+    if (i === correct) b.className = "opt ok";
+    else if (i === chosen) b.className = "opt no";
+  }
+  document.getElementById("sol_" + qid).className = "sol show";
+}
+
+function toggleSol(qid) {
+  var el = document.getElementById("sol_" + qid);
+  el.className = (el.className === "sol show") ? "sol" : "sol show";
+}
+
+var sec = 5400, iv = null;
+function toggleTimer() {
+  if (iv) { clearInterval(iv); iv = null; }
+  else {
+    iv = setInterval(function() {
+      if (sec > 0) {
+        sec--;
+        var m = Math.floor(sec / 60), s = sec % 60;
+        document.getElementById("tDisp").innerHTML = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+    }, 1000);
+  }
+}
+function resetTimer() {
+  clearInterval(iv); iv = null; sec = 5400;
+  document.getElementById("tDisp").innerHTML = "90:00";
+}
+
+var cv = document.getElementById("cv"), ctx = cv.getContext("2d"), draw = false, pColor = "#0f172a", pSize = 2.5;
+function togglePad() {
+  var p = document.getElementById("padBox");
+  if (p.className === "pad show") { p.className = "pad"; }
+  else {
+    p.className = "pad show";
+    cv.width = cv.offsetWidth;
+    cv.height = cv.offsetHeight;
+    ctx.lineCap = "round";
+  }
+}
+function setPen(c, w) { pColor = c; pSize = w; }
+function clearPad() { ctx.clearRect(0, 0, cv.width, cv.height); }
+function pos(e) {
+  var r = cv.getBoundingClientRect();
+  var t = e.touches ? e.touches[0] : e;
+  return { x: t.clientX - r.left, y: t.clientY - r.top };
+}
+cv.onmousedown = cv.ontouchstart = function(e) {
+  draw = true;
+  var p = pos(e);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+};
+cv.onmousemove = cv.ontouchmove = function(e) {
+  if (!draw) return;
+  if (e.preventDefault) e.preventDefault();
+  var p = pos(e);
+  ctx.strokeStyle = pColor;
+  ctx.lineWidth = pSize;
+  ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+};
+cv.onmouseup = cv.ontouchend = function() { draw = false; };
+
+render();
+</script>
+</body>
+</html>
