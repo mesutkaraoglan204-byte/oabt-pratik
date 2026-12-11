@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>10 Sn ÖABT Pratik</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #0b1120;
+            --bg-header: #0f172a;
+            --bg-card: #162032;
+            --bg-opt: #1e293b;
+            --border: #2a3950;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent-blue: #2563eb;
+            --accent-cyan: #38bdf8;
+            --accent-green: #16a34a;
+            --accent-red: #dc2626;
+            --accent-amber: #d97706;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg-main); color: var(--text-main); padding-bottom: 90px; }
+
+        .top-header {
+            background: var(--bg-header);
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+        .brand { font-size: 15px; font-weight: 700; color: #fff; }
+        .timer-box { display: flex; align-items: center; gap: 6px; }
+        .timer-display {
+            background: #1e293b;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            border: 1px solid var(--border);
+        }
+        .btn-sm {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-blue { background: var(--accent-blue); }
+        .btn-gray { background: #334155; }
+        .btn-green { background: var(--accent-green); }
+        .btn-red { background: var(--accent-red); }
+        .btn-amber { background: var(--accent-amber); }
+
+        .exam-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            padding: 10px 14px;
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--border);
+        }
+        .exam-tab {
+            background: var(--bg-opt);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 8px 4px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+        .exam-tab.active {
+            background: var(--accent-blue);
+            color: #fff;
+            border-color: var(--accent-blue);
+        }
+
+        .panel-bar {
+            margin: 10px 14px;
+            padding: 10px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .panel-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+        .deneme-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+        .deneme-btn {
+            background: var(--bg-opt);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .deneme-btn.active { background: var(--accent-blue); border-color: var(--accent-blue); font-weight: 600; }
+
+        .filter-grid {
+            margin: 0 14px 12px 14px;
+            padding: 10px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .select-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        select {
+            width: 100%;
+            background: var(--bg-opt);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            outline: none;
+        }
+        .pool-action-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border);
+        }
+        .pool-count { font-size: 12px; color: var(--accent-cyan); font-weight: 600; }
+
+        .questions-list {
+            padding: 0 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .q-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .q-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .q-meta {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            line-height: 1.4;
+        }
+        .q-card-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+            align-items: center;
+        }
+
+        .pdf-stage {
+            position: relative;
+            width: 100%;
+            background: #fff;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+        .pdf-stage img {
+            width: 100%;
+            height: auto;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+        .q-overlay-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .q-overlay-canvas.active {
+            pointer-events: auto;
+            touch-action: none;
+            cursor: crosshair;
+        }
+        .pen-colors {
+            display: none;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+            background: var(--bg-opt);
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+        .pen-colors.open { display: flex; }
+        .c-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            cursor: pointer;
+        }
+
+        .options-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .option-item {
+            background: var(--bg-opt);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+        }
+        .option-item.selected { background: var(--accent-blue); border-color: #60a5fa; font-weight: 700; }
+
+        .solution-box {
+            display: none;
+            margin-top: 8px;
+            padding: 10px;
+            background: #0f172a;
+            border-left: 3px solid var(--accent-green);
+            border-radius: 6px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+        .solution-box.open { display: block; }
+        .note-input {
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .floating-board-btn {
+            position: fixed;
+            right: 16px;
+            bottom: 18px;
+            background: var(--accent-blue);
+            color: #fff;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 24px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+            cursor: pointer;
+            z-index: 300;
+        }
+
+        .full-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 17, 32, 0.98);
+            z-index: 400;
+            flex-direction: column;
+        }
+        .full-modal.open { display: flex; }
+        .modal-header {
+            padding: 10px 14px;
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .crop-toolbar {
+            padding: 8px 14px;
+            background: #162032;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12px;
+        }
+        .crop-workspace {
+            flex: 1;
+            overflow: auto;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            background: #090d16;
+        }
+        .crop-container {
+            position: relative;
+            display: none;
+            box-shadow: 0 0 20px rgba(0,0,0,0.6);
+        }
+        #pdfRenderCanvas { display: block; max-width: 100%; height: auto; }
+        #cropSelectCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: crosshair;
+        }
+        #globalCanvas { flex: 1; width: 100%; touch-action: none; cursor: crosshair; }
+        .toast {
+            position: fixed;
+            bottom: 75px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-green);
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            z-index: 500;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        .empty-box {
+            text-align: center;
+            padding: 36px 20px;
+            background: var(--bg-card);
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-header">
+    <div class="brand">10 Sn ÖABT Pratik</div>
+    <div class="timer-box">
+        <div class="timer-display" id="timerDisplay">90:00</div>
+        <button class="btn-sm btn-blue" id="startBtn" onclick="toggleTimer()">Başlat</button>
+        <button class="btn-sm btn-gray" onclick="resetTimer()">Sıfırla</button>
+    </div>
+</div>
+
+<div class="exam-tabs">
+    <button class="exam-tab active" onclick="selectExam('ÖABT İlkmat', this)">ÖABT İlkmat</button>
+    <button class="exam-tab" onclick="selectExam('TYT Mat', this)">TYT Mat</button>
+    <button class="exam-tab" onclick="selectExam('AYT Mat', this)">AYT Mat</button>
+    <button class="exam-tab" onclick="selectExam('Diğer', this)">Diğer</button>
+</div>
+
+<div class="panel-bar">
+    <span class="panel-label">Haftalık 3 Deneme:</span>
+    <div class="deneme-btns">
+        <button class="deneme-btn active" onclick="selectDeneme(1, this)">1. Deneme</button>
+        <button class="deneme-btn" onclick="selectDeneme(2, this)">2. Deneme</button>
+        <button class="deneme-btn" onclick="selectDeneme(3, this)">3. Deneme</button>
+    </div>
+</div>
+
+<div class="filter-grid">
+    <div class="select-row">
+        <select id="topicSelect" onchange="renderQuestions()">
+            <option value="Tüm Konular">Tüm Konular (Otomatik)</option>
+            <option value="Genel Havuz">Genel Havuz</option>
+            <option value="Analiz">Analiz</option>
+            <option value="Geometri">Geometri</option>
+            <option value="Lineer Cebir">Lineer Cebir</option>
+            <option value="Soyut Cebir">Soyut Cebir</option>
+            <option value="İstatistik ve Olasılık">İstatistik ve Olasılık</option>
+            <option value="Alan Eğitimi">Alan Eğitimi</option>
+        </select>
+        <select id="yearSelect" onchange="renderQuestions()">
+            <option value="Tüm Yıllar">Tüm Yıllar (2013-2026)</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+        </select>
+    </div>
+    <div class="pool-action-row">
+        <span class="pool-count" id="poolCountLabel">Havuzdaki Soru: 0</span>
+        <button class="btn-sm btn-blue" onclick="openCropModal()">✂️ PDF'ten Kırp & Havuza Ekle</button>
+    </div>
+</div>
+
+<div class="questions-list" id="questionsList"></div>
+
+<button class="floating-board-btn" onclick="openGlobalBoard()">Çözüm Tahtası</button>
+
+<div class="toast" id="toastMsg">Soru havuza eklendi!</div>
+
+<div class="full-modal" id="cropModal">
+    <div class="modal-header">
+        <span style="font-weight:700; font-size:13px; color:#38bdf8;">✂️ PDF'ten Soru Seç & Havuza Ekle</span>
+        <button class="btn-sm btn-red" onclick="closeCropModal()">Kapat</button>
+    </div>
+    <div class="crop-toolbar">
+        <div style="display:flex; gap:6px; align-items:center;">
+            <label for="pdfFileInput" class="btn-sm btn-blue" style="cursor:pointer;">📂 PDF Seç</label>
+            <input type="file" id="pdfFileInput" accept="application/pdf" style="display:none;">
+            <button class="btn-sm btn-gray" onclick="changePdfPage(-1)">◀</button>
+            <span id="pageIndicator" style="font-weight:600;">Sayfa: - / -</span>
+            <button class="btn-sm btn-gray" onclick="changePdfPage(1)">▶</button>
+        </div>
+        <button class="btn-sm btn-green" onclick="cropAndAddToPool()">✅ Havuza Ekle</button>
+    </div>
+    <div class="crop-workspace">
+        <div id="pdfPlaceholder" class="empty-box" style="margin-top:40px;">
+            Yukarıdaki <b>📂 PDF Seç</b> butonuna dokunup telefonundaki veya bilgisayarındaki PDF'i aç.<br><br>
+            Açılan sayfada istediğin sorunun etrafını kutu içine alıp <b>✅ Havuza Ekle</b> demen yeterli (konuyu otomatik algılar).
+        </div>
+        <div class="crop-container" id="cropContainer">
+            <canvas id="pdfRenderCanvas"></canvas>
+            <canvas id="cropSelectCanvas"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="full-modal" id="boardModal">
+    <div class="modal-header">
+        <span style="font-weight:700; font-size:14px;">✏️ Genel Çözüm Tahtası</span>
+        <div style="display:flex; gap:8px;">
+            <button class="btn-sm btn-amber" onclick="clearGlobalBoard()">Temizle</button>
+            <button class="btn-sm btn-red" onclick="closeGlobalBoard()">Kapat</button>
+        </div>
+    </div>
+    <canvas id="globalCanvas"></canvas>
+</div>
+
+<script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    let currentExam = 'ÖABT İlkmat';
+    let currentDeneme = 1;
+    let db;
+    let penColors = {};
+
+    const req = indexedDB.open('OABT_Pratik_Havuz_Final', 1);
+    req.onupgradeneeded = (e) => {
+        db = e.target.result;
+        if (!db.objectStoreNames.contains('pool')) {
+            db.createObjectStore('pool', { keyPath: 'id', autoIncrement: true });
+        }
+    };
+    req.onsuccess = (e) => {
+        db = e.target.result;
+        renderQuestions();
+    };
+
+    function showToast(text) {
+        const t = document.getElementById('toastMsg');
+        t.textContent = text;
+        t.style.display = 'block';
+        setTimeout(() => { t.style.display = 'none'; }, 2200);
+    }
+
+    function selectExam(exam, btn) {
+        currentExam = exam;
+        document.querySelectorAll('.exam-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderQuestions();
+    }
+
+    function selectDeneme(num, btn) {
+        currentDeneme = num;
+        document.querySelectorAll('.deneme-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderQuestions();
+    }
+
+    function detectTopicFromText(text) {
+        const t = text.toLowerCase();
+        if (/(integral|türev|limit|süreklilik|dizi|seri|logaritma|fonksiyon|eşitsizlik)/.test(t)) return 'Analiz';
+        if (/(üçgen|çember|daire|parabol|doğru|analitik|açı|alan|hacim|dik|yamuk|çokgen)/.test(t)) return 'Geometri';
+        if (/(matris|determinant|özdeğer|özvektör|vektör uzayı|lineer|rank)/.test(t)) return 'Lineer Cebir';
+        if (/(grup|halka|cisim|izomorfizma|homomorfizma|permütasyon grubu|modüler)/.test(t)) return 'Soyut Cebir';
+        if (/(olasılık|permütasyon|kombinasyon|medyan|mod|varyans|standart sapma|dağılım|beklenen değer)/.test(t)) return 'İstatistik ve Olasılık';
+        if (/(öğretim|kazanım|müfredat|kavram yanılgısı|pedagojik|van hiele|piaget|bruner)/.test(t)) return 'Alan Eğitimi';
+        return 'Genel Havuz';
+    }
+
+    let loadedPdf = null;
+    let currentPdfPage = 1;
+    let pageExtractedText = '';
+    let cropRect = null;
+    let isCropping = false;
+    let startX = 0, startY = 0;
+
+    function openCropModal() { document.getElementById('cropModal').classList.add('open'); }
+    function closeCropModal() {
+        document.getElementById('cropModal').classList.remove('open');
+        renderQuestions();
+    }
+
+    document.getElementById('pdfFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+            const buf = await file.arrayBuffer();
+            loadedPdf = await pdfjsLib.getDocument({ data: buf }).promise;
+            currentPdfPage = 1;
+            document.getElementById('pdfPlaceholder').style.display = 'none';
+            document.getElementById('cropContainer').style.display = 'inline-block';
+            await renderPdfPage(currentPdfPage);
+        } catch (err) {
+            alert('PDF açılamadı: ' + err.message);
+        }
+        e.target.value = '';
+    });
+
+    async function changePdfPage(delta) {
+        if (!loadedPdf) return;
+        const next = currentPdfPage + delta;
+        if (next >= 1 && next <= loadedPdf.numPages) {
+            currentPdfPage = next;
+            await renderPdfPage(currentPdfPage);
+        }
+    }
+
+    async function renderPdfPage(num) {
+        const page = await loadedPdf.getPage(num);
+        const viewport = page.getViewport({ scale: 2.0 });
+        const renderCanvas = document.getElementById('pdfRenderCanvas');
+        const selectCanvas = document.getElementById('cropSelectCanvas');
+        const ctx = renderCanvas.getContext('2d');
+
+        renderCanvas.width = viewport.width;
+        renderCanvas.height = viewport.height;
+        selectCanvas.width = viewport.width;
+        selectCanvas.height = viewport.height;
+
+        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+
+        const textContent = await page.getTextContent();
+        pageExtractedText = textContent.items.map(i => i.str).join(' ');
+
+        cropRect = null;
+        clearSelectCanvas();
+        document.getElementById('pageIndicator').textContent = `Sayfa: ${num} / ${loadedPdf.numPages}`;
+    }
+
+    const selectCanvas = document.getElementById('cropSelectCanvas');
+    const sCtx = selectCanvas.getContext('2d');
+
+    function getCanvasCoords(e) {
+        const rect = selectCanvas.getBoundingClientRect();
+        const scaleX = selectCanvas.width / rect.width;
+        const scaleY = selectCanvas.height / rect.height;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+    }
+
+    function clearSelectCanvas() { sCtx.clearRect(0, 0, selectCanvas.width, selectCanvas.height); }
+
+    function drawCropBox() {
+        clearSelectCanvas();
+        if (!cropRect) return;
+        sCtx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+        sCtx.strokeStyle = '#38bdf8';
+        sCtx.lineWidth = 4;
+        sCtx.fillRect(cropRect.x, cropRect.y, cropRect.w, cropRect.h);
+        sCtx.strokeRect(cropRect.x, cropRect.y, cropRect.w, cropRect.h);
+    }
+
+    selectCanvas.addEventListener('mousedown', (e) => {
+        isCropping = true;
+        const p = getCanvasCoords(e);
+        startX = p.x; startY = p.y;
+        cropRect = { x: startX, y: startY, w: 0, h: 0 };
+    });
+    selectCanvas.addEventListener('mousemove', (e) => {
+        if (!isCropping) return;
+        const p = getCanvasCoords(e);
+        cropRect = { x: Math.min(startX, p.x), y: Math.min(startY, p.y), w: Math.abs(p.x - startX), h: Math.abs(p.y - startY) };
+        drawCropBox();
+    });
+    selectCanvas.addEventListener('mouseup', () => { isCropping = false; });
+
+    selectCanvas.addEventListener('touchstart', (e) => {
+        isCropping = true;
+        const p = getCanvasCoords(e);
+        startX = p.x; startY = p.y;
+        cropRect = { x: startX, y: startY, w: 0, h: 0 };
+    }, { passive: false });
+    selectCanvas.addEventListener('touchmove', (e) => {
+        if (!isCropping) return;
+        e.preventDefault();
+        const p = getCanvasCoords(e);
+        cropRect = { x: Math.min(startX, p.x), y: Math.min(startY, p.y), w: Math.abs(p.x - startX), h: Math.abs(p.y - startY) };
+        drawCropBox();
+    }, { passive: false });
+    selectCanvas.addEventListener('touchend', () => { isCropping = false; });
+
+    function cropAndAddToPool() {
+        if (!loadedPdf) { alert('Önce bir PDF dosyası seçin.'); return; }
+        const renderCanvas = document.getElementById('pdfRenderCanvas');
+        let sx = 0, sy = 0, sw = renderCanvas.width, sh = renderCanvas.height;
+
+        if (cropRect && cropRect.w > 30 && cropRect.h > 30) {
+            sx = cropRect.x; sy = cropRect.y; sw = cropRect.w; sh = cropRect.h;
+        }
+
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = sw;
+        tempCanvas.height = sh;
+        tempCanvas.getContext('2d').drawImage(renderCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+        const croppedDataUrl = tempCanvas.toDataURL('image/jpeg', 0.9);
+        const autoTopic = detectTopicFromText(pageExtractedText);
+
+        const newQuestion = {
+            exam: currentExam,
+            deneme: currentDeneme,
+            topic: autoTopic,
+            year: '2026',
+            image: croppedDataUrl,
+            selectedOption: null,
+            note: '',
+            createdAt: Date.now()
+        };
+
+        const tx = db.transaction('pool', 'readwrite');
+        tx.objectStore('pool').add(newQuestion);
+        tx.oncomplete = () => {
+            cropRect = null;
+            clearSelectCanvas();
+            showToast(`✅ Eklendi (${currentExam} • ${autoTopic})`);
+        };
+    }
+
+    function deleteQuestion(id) {
+        const tx = db.transaction('pool', 'readwrite');
+        tx.objectStore('pool').delete(id);
+        tx.oncomplete = () => renderQuestions();
+    }
+
+    function chooseOption(id, optIdx) {
+        const tx = db.transaction('pool', 'readwrite');
+        const store = tx.objectStore('pool');
+        store.get(id).onsuccess = (e) => {
+            const item = e.target.result;
+            item.selectedOption = item.selectedOption === optIdx ? null : optIdx;
+            store.put(item);
+            tx.oncomplete = () => renderQuestions();
+        };
+    }
+
+    function saveNote(id, val) {
+        const tx = db.transaction('pool', 'readwrite');
+        const store = tx.objectStore('pool');
+        store.get(id).onsuccess = (e) => {
+            const item = e.target.result;
+            item.note = val;
+            store.put(item);
+        };
+    }
+
+    function toggleTrick(id) { document.getElementById('trick-' + id).classList.toggle('open'); }
+
+    function renderQuestions() {
+        if (!db) return;
+        const list = document.getElementById('questionsList');
+        const topicFilter = document.getElementById('topicSelect').value;
+        const yearFilter = document.getElementById('yearSelect').value;
+
+        const tx = db.transaction('pool', 'readonly');
+        tx.objectStore('pool').getAll().onsuccess = (e) => {
+            const all = e.target.result || [];
+            const filtered = all.filter(q => {
+                if (q.exam !== currentExam) return false;
+                if (q.deneme !== currentDeneme) return false;
+                if (topicFilter !== 'Tüm Konular' && q.topic !== topicFilter) return false;
+                if (yearFilter !== 'Tüm Yıllar' && q.year !== yearFilter) return false;
+                return true;
+            });
+
+            document.getElementById('poolCountLabel').textContent = `${currentExam} (${currentDeneme}. Deneme): ${filtered.length} Soru`;
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="empty-box"><strong>${currentExam} - ${currentDeneme}. Deneme</strong> havuzunda henüz soru yok.<br><br>Yukarıdaki <b>✂️ PDF'ten Kırp & Havuza Ekle</b> butonuna basıp elindeki PDF'lerden şekilli soruları keserek buraya ekleyebilirsin.</div>`;
+                return;
+            }
+
+            list.innerHTML = '';
+            filtered.forEach((q, idx) => {
+                penColors[q.id] = '#ef4444';
+                const card = document.createElement('div');
+                card.className = 'q-card';
+
+                const optsHtml = ['A)', 'B)', 'C)', 'D)', 'E)'].map((opt, oIdx) => {
+                    const cls = q.selectedOption === oIdx ? 'option-item selected' : 'option-item';
+                    return `<button class="${cls}" onclick="chooseOption(${q.id}, ${oIdx})">${opt}</button>`;
+                }).join('');
+
+                card.innerHTML = `<div class="q-top-row"><div class="q-meta">Soru ${idx + 1} • (${q.topic})</div><div class="q-card-actions"><button class="btn-sm btn-amber" id="draw-btn-${q.id}" onclick="toggleQuestionDraw(${q.id})">✏️ Şekil Üstüne Çiz</button><button class="btn-sm btn-red" onclick="deleteQuestion(${q.id})">🗑 Sil</button></div></div><div class="pen-colors" id="pen-bar-${q.id}"><span style="font-size:11px; color:#94a3b8;">Kalem:</span><span class="c-dot" style="background:#ef4444;" onclick="penColors[${q.id}]='#ef4444'"></span><span class="c-dot" style="background:#2563eb;" onclick="penColors[${q.id}]='#2563eb'"></span><span class="c-dot" style="background:#16a34a;" onclick="penColors[${q.id}]='#16a34a'"></span><button class="btn-sm btn-gray" style="margin-left:auto;" onclick="clearQuestionCanvas(${q.id})">Çizimi Temizle</button></div><div class="pdf-stage"><img src="${q.image}" id="qimg-${q.id}" alt="Soru ${idx + 1}"><canvas class="q-overlay-canvas" id="qcanvas-${q.id}"></canvas></div><div class="options-stack">${optsHtml}</div><button class="btn-sm btn-green" onclick="toggleTrick(${q.id})">10 Saniyede Çöz / Not</button><div class="solution-box" id="trick-${q.id}">Bu soru için pratik çözüm notunu aşağıya yazabilirsin:<input type="text" class="note-input" value="${q.note || ''}" placeholder="Örn: Benzerlik oranı 1/2, alan oranı 1/4..." onchange="saveNote(${q.id}, this.value)"></div>`;
+
+                list.appendChild(card);
+                const img = document.getElementById(`qimg-${q.id}`);
+                img.onload = () => initQuestionCanvas(q.id);
+            });
+        };
+    }
+
+    function initQuestionCanvas(id) {
+        const img = document.getElementById(`qimg-${id}`);
+        const canvas = document.getElementById(`qcanvas-${id}`);
+        if (!img || !canvas) return;
+
+        canvas.width = img.clientWidth * 2;
+        canvas.height = img.clientHeight * 2;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(2, 2);
+
+        let drawing = false;
+        const getXY = (e) => {
+            const r = canvas.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            const cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: cx - r.left, y: cy - r.top };
+        };
+
+        const start = (e) => {
+            if (!canvas.classList.contains('active')) return;
+            drawing = true;
+            ctx.beginPath();
+            const p = getXY(e);
+            ctx.moveTo(p.x, p.y);
+        };
+        const move = (e) => {
+            if (!drawing || !canvas.classList.contains('active')) return;
+            e.preventDefault();
+            const p = getXY(e);
+            ctx.strokeStyle = penColors[id] || '#ef4444';
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+        };
+        const stop = () => { drawing = false; };
+
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', move);
+        canvas.addEventListener('mouseup', stop);
+        canvas.addEventListener('touchstart', start, { passive: false });
+        canvas.addEventListener('touchmove', move, { passive: false });
+        canvas.addEventListener('touchend', stop);
+    }
+
+    function toggleQuestionDraw(id) {
+        const canvas = document.getElementById(`qcanvas-${id}`);
+        const bar = document.getElementById(`pen-bar-${id}`);
+        const btn = document.getElementById(`draw-btn-${id}`);
+        const active = canvas.classList.toggle('active');
+        bar.classList.toggle('open', active);
+        btn.textContent = active ? '✋ Kalemi Kapat' : '✏️ Şekil Üstüne Çiz';
+    }
+
+    function clearQuestionCanvas(id) {
+        const canvas = document.getElementById(`qcanvas-${id}`);
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+    }
+
+    let totalSeconds = 90 * 60;
+    let timerId = null;
+    function updateTimerUI() {
+        const m = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+        const s = String(totalSeconds % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+    function toggleTimer() {
+        const btn = document.getElementById('startBtn');
+        if (timerId) {
+            clearInterval(timerId);
+            timerId = null;
+            btn.textContent = 'Başlat';
+        } else {
+            btn.textContent = 'Durdur';
+            timerId = setInterval(() => {
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    updateTimerUI();
+                }
+            }, 1000);
+        }
+    }
+    function resetTimer() {
+        clearInterval(timerId);
+        timerId = null;
+        totalSeconds = 90 * 60;
+        document.getElementById('startBtn').textContent = 'Başlat';
+        updateTimerUI();
+    }
+
+    const gModal = document.getElementById('boardModal');
+    const gCanvas = document.getElementById('globalCanvas');
+    const gCtx = gCanvas.getContext('2d');
+    let gDraw = false;
+
+    function openGlobalBoard() {
+        gModal.classList.add('open');
+        gCanvas.width = window.innerWidth;
+        gCanvas.height = window.innerHeight - 50;
+    }
+    function closeGlobalBoard() { gModal.classList.remove('open'); }
+    function clearGlobalBoard() { gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height); }
+
+    const gPos = (e) => {
+        const r = gCanvas.getBoundingClientRect();
+        return {
+            x: (e.touches ? e.touches[0].clientX : e.clientX) - r.left,
+            y: (e.touches ? e.touches[0].clientY : e.clientY) - r.top
+        };
+    };
+    gCanvas.addEventListener('mousedown', (e) => { gDraw = true; gCtx.beginPath(); const p = gPos(e); gCtx.moveTo(p.x, p.y); });
+    gCanvas.addEventListener('mousemove', (e) => {
+        if (!gDraw) return;
+        const p = gPos(e); gCtx.strokeStyle = '#38bdf8'; gCtx.lineWidth = 2.5; gCtx.lineCap = 'round'; gCtx.lineTo(p.x, p.y); gCtx.stroke();
+    });
+    gCanvas.addEventListener('mouseup', () => gDraw = false);
+    gCanvas.addEventListener('touchstart', (e) => { gDraw = true; gCtx.beginPath(); const p = gPos(e); gCtx.moveTo(p.x, p.y); }, { passive: false });
+    gCanvas.addEventListener('touchmove', (e) => {
+        if (!gDraw) return; e.preventDefault();
+        const p = gPos(e); gCtx.strokeStyle = '#38bdf8'; gCtx.lineWidth = 2.5; gCtx.lineCap = 'round'; gCtx.lineTo(p.x, p.y); gCtx.stroke();
+    }, { passive: false });
+    gCanvas.addEventListener('touchend', () => gDraw = false);
+</script>
+</body>
+</html>
