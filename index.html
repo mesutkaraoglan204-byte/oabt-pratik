@@ -1248,9 +1248,10 @@
 
   function isAnswerKeyPage(txt) {
     const s = (txt || "").toLowerCase();
-    const hits = ["cevap anahtari", "cevap anahtarı", "1. a", "1. b", "1. c", "1. d", "1. e", "2. a", "2. b", "2. c", "2. d", "2. e"];
-    const matches = hits.filter(h => s.includes(h)).length;
-    return (s.includes("cevap anahtar") && matches >= 2) || matches >= 5;
+    const hasHeading = s.includes("cevap anahtari") || s.includes("cevap anahtarı");
+    const pairs = s.match(/\b\d{1,3}\s*[.\-:]\s*[abcde]\b/gi) || [];
+    const distinctNums = new Set(pairs.map(item => parseInt(item, 10)).filter(n => n >= 1 && n <= 200));
+    return (hasHeading && distinctNums.size >= 3) || distinctNums.size >= 14;
   }
 
   function sanitizeExtractedText(txt) {
@@ -1519,18 +1520,17 @@
       };
     }
 
-    const viewport = page.getViewport({ scale: 0.92 });
+    const viewport = page.getViewport({ scale: 1.05 });
     const tmpCanvas = document.createElement("canvas");
     tmpCanvas.width = Math.floor(viewport.width);
     tmpCanvas.height = Math.floor(viewport.height);
     const ctx = tmpCanvas.getContext("2d");
     await page.render({ canvasContext: ctx, viewport }).promise;
 
-    const imageDataUrl = tmpCanvas.toDataURL("image/jpeg", 0.72);
+    const imageDataUrl = tmpCanvas.toDataURL("image/jpeg", 0.78);
     tmpCanvas.width = 0;
     tmpCanvas.height = 0;
 
-    // Fast deterministic topic detection from extracted PDF text; avoids slow OCR hangs on bulk imports
     const topic = selectedTopic !== "Otomatik"
       ? selectedTopic
       : (cleanPageText ? detectTopicFromText(cleanPageText) : "Diğer");
@@ -1642,7 +1642,7 @@
     document.getElementById("aiTopicSelect").value = item.topic || "Analiz";
     document.getElementById("aiSourceText").value = item.userText || item.text || `[Görsel soru - Konu: ${item.topic}]`;
     document.getElementById("aiSourceText").scrollIntoView({ behavior: "smooth", block: "center" });
-    setStatus("aiStatus", "Kaynak soru aktarıldı; 'YZ Benzer Soru Üret'e basabilirsin.");
+    setStatus("aiStatus", "Kaynak soru aktarıldı; 'YZ Benzer Üret'e basabilirsin.");
   }
 
   async function generateSimilarQuestions() {
