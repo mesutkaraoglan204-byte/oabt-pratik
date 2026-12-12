@@ -572,6 +572,25 @@
         <option value="E">Cevap: E</option>
       </select>
 
+      <select id="cropYearSelect">
+        <option value="Otomatik" selected>Yıl: Otomatik Tespit</option>
+        <option value="2013">Yıl: 2013</option>
+        <option value="2014">Yıl: 2014</option>
+        <option value="2015">Yıl: 2015</option>
+        <option value="2016">Yıl: 2016</option>
+        <option value="2017">Yıl: 2017</option>
+        <option value="2018">Yıl: 2018</option>
+        <option value="2019">Yıl: 2019</option>
+        <option value="2020">Yıl: 2020</option>
+        <option value="2021">Yıl: 2021</option>
+        <option value="2022">Yıl: 2022</option>
+        <option value="2023">Yıl: 2023</option>
+        <option value="2024">Yıl: 2024</option>
+        <option value="2025">Yıl: 2025</option>
+        <option value="2026">Yıl: 2026</option>
+        <option value="Deneme / Diğer">Yıl: Deneme / Diğer</option>
+      </select>
+
       <button class="btn-success" id="addCropBtn" onclick="addCroppedQuestionToTopicPool()" disabled>Son Kutuyu Ekle</button>
       <button class="btn-purple" id="addMultiBtn" onclick="addSelectedCropsToPool()" disabled>Seçilenleri Havuza Ekle (<span id="multiCount">0</span>)</button>
       <button class="btn-warn" id="directPageToPoolBtn" onclick="importCurrentPdfPageToPool()" disabled>Bu Sayfayı Havuza Ekle</button>
@@ -610,6 +629,24 @@
           <option value="grouped" selected>Görünüm: Konu Konu Ayrılmış</option>
           <option value="flat">Görünüm: Tek Liste</option>
         </select>
+        <select id="yearFilterSelect" onchange="renderPool()">
+          <option value="Tümü" selected>Tüm Yıllar (2013–2026)</option>
+          <option value="2013">2013 Soruları</option>
+          <option value="2014">2014 Soruları</option>
+          <option value="2015">2015 Soruları</option>
+          <option value="2016">2016 Soruları</option>
+          <option value="2017">2017 Soruları</option>
+          <option value="2018">2018 Soruları</option>
+          <option value="2019">2019 Soruları</option>
+          <option value="2020">2020 Soruları</option>
+          <option value="2021">2021 Soruları</option>
+          <option value="2022">2022 Soruları</option>
+          <option value="2023">2023 Soruları</option>
+          <option value="2024">2024 Soruları</option>
+          <option value="2025">2025 Soruları</option>
+          <option value="2026">2026 Soruları</option>
+          <option value="Deneme / Diğer">Deneme / Diğer</option>
+        </select>
         <select id="topicFilterSelect" onchange="renderPool()">
           <option value="Tümü">Tüm Konular</option>
           <option value="Analiz">Analiz</option>
@@ -647,6 +684,25 @@
           <option value="Sayılar ve Temel Kavramlar">Sayılar ve Temel Kavramlar</option>
           <option value="Diğer">Diğer</option>
         </select>
+        <select id="manualYearSelect">
+          <option value="2013">Yıl: 2013</option>
+          <option value="2014">Yıl: 2014</option>
+          <option value="2015">Yıl: 2015</option>
+          <option value="2016">Yıl: 2016</option>
+          <option value="2017">Yıl: 2017</option>
+          <option value="2018">Yıl: 2018</option>
+          <option value="2019">Yıl: 2019</option>
+          <option value="2020">Yıl: 2020</option>
+          <option value="2021">Yıl: 2021</option>
+          <option value="2022">Yıl: 2022</option>
+          <option value="2023">Yıl: 2023</option>
+          <option value="2024">Yıl: 2024</option>
+          <option value="2025">Yıl: 2025</option>
+          <option value="2026" selected>Yıl: 2026</option>
+          <option value="Deneme / Diğer">Yıl: Deneme / Diğer</option>
+        </select>
+      </div>
+      <div class="form-row">
         <select id="manualAnswerSelect">
           <option value="">Cevap Anahtarı (Opsiyonel)</option>
           <option value="A">A</option>
@@ -655,6 +711,7 @@
           <option value="D">D</option>
           <option value="E">E</option>
         </select>
+        <div></div>
       </div>
       <textarea id="manualQuestionText" placeholder="Soru metnini yaz (veya aşağıdan şekil/görsel ekle)..."></textarea>
       <div class="sub-bar" style="margin-top:8px; margin-bottom:0;">
@@ -727,6 +784,7 @@
   ];
 
   const ANSWERS = ["", "A", "B", "C", "D", "E"];
+  const YEARS = ["2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026", "Deneme / Diğer"];
   const STORAGE_KEY = "birlesik_sinav_havuzu_v4";
 
   const state = {
@@ -734,6 +792,7 @@
     weekExam: 1,
     miniTestCount: "default",
     pdfDoc: null,
+    pdfFileName: "",
     pdfPageNum: 1,
     pdfScale: 1.15,
     isRendering: false,
@@ -924,6 +983,7 @@
     try {
       const buf = await file.arrayBuffer();
       state.pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+      state.pdfFileName = file.name || "";
       state.pdfPageNum = 1;
       document.getElementById("pdfEmptyHint").style.display = "none";
       setPdfActionButtonsEnabled(true);
@@ -1201,6 +1261,17 @@
       .trim();
   }
 
+  function detectYearFromText(txt, fallbackName = "") {
+    const combined = String(txt || "") + " " + String(fallbackName || "");
+    const m = combined.match(/\b(201[3-9]|202[0-6])\b/);
+    return m ? m[1] : "Deneme / Diğer";
+  }
+
+  function resolveYearForItem(selectedYear, extractedText = "", fallbackName = "") {
+    if (selectedYear && selectedYear !== "Otomatik") return selectedYear;
+    return detectYearFromText(extractedText, fallbackName);
+  }
+
   function detectTopicFromText(txt) {
     const raw = String(txt || "");
     const s = " " + raw.toLowerCase() + " ";
@@ -1260,9 +1331,12 @@
     }
     const topic = await resolveTopicForItem(selectedTopic, "", imageDataUrl);
 
+    const selectedYear = document.getElementById("cropYearSelect").value;
+    const year = resolveYearForItem(selectedYear, "", state.pdfFileName);
     state.questions.unshift({
       id: "q_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       topic,
+      year,
       answer,
       text: "",
       image: imageDataUrl,
@@ -1292,9 +1366,12 @@
         setStatus("cropStatus", `${added + 1}/${state.multiCrops.length} kutu için konu bulunuyor...`);
       }
       const topic = await resolveTopicForItem(selectedTopic, "", img);
+      const selectedYear = document.getElementById("cropYearSelect").value;
+      const year = resolveYearForItem(selectedYear, "", state.pdfFileName);
       state.questions.unshift({
         id: "q_" + Date.now() + "_" + added + "_" + Math.random().toString(36).slice(2, 6),
         topic,
+        year,
         answer,
         text: "",
         image: img,
@@ -1453,13 +1530,17 @@
     tmpCanvas.width = 0;
     tmpCanvas.height = 0;
 
+    // Fast deterministic topic detection from extracted PDF text; avoids slow OCR hangs on bulk imports
     const topic = selectedTopic !== "Otomatik"
       ? selectedTopic
       : (cleanPageText ? detectTopicFromText(cleanPageText) : "Diğer");
 
+    const selectedYear = document.getElementById("cropYearSelect").value;
+    const year = resolveYearForItem(selectedYear, cleanPageText, state.pdfFileName);
     return {
       id: "pdf_" + Date.now() + "_" + pageNum + "_" + Math.random().toString(36).slice(2, 5),
       topic,
+      year,
       answer: document.getElementById("cropAnswerSelect").value,
       text: cleanPageText || "",
       image: imageDataUrl,
@@ -1525,9 +1606,11 @@
 
     const pushItem = async (imageBase64) => {
       const topic = await resolveTopicForItem(selectedTopic, text, imageBase64);
+      const manualYear = document.getElementById("manualYearSelect")?.value || "2026";
       state.questions.unshift({
         id: "q_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         topic,
+        year: manualYear,
         answer,
         text,
         image: imageBase64 || "",
@@ -1630,17 +1713,21 @@
   }
 
   function getFilteredQuestions() {
+    const selectedYear = document.getElementById("yearFilterSelect")?.value || "Tümü";
     const selectedTopic = document.getElementById("topicFilterSelect")?.value || "Tümü";
     const searchEl = document.getElementById("poolSearchInput");
     const query = searchEl ? searchEl.value.toLowerCase().trim() : "";
 
     let list = state.questions.slice();
+    if (selectedYear !== "Tümü") {
+      list = list.filter(q => (q.year || detectYearFromText((q.text || "") + " " + (q.source || ""))) === selectedYear);
+    }
     if (selectedTopic !== "Tümü") {
       list = list.filter(q => q.topic === selectedTopic);
     }
     if (query) {
       list = list.filter(q =>
-        ((q.userText || "") + " " + (q.text || "") + " " + (q.topic || "") + " " + (q.source || "") + " " + (q.examType || ""))
+        ((q.year || "") + " " + (q.userText || "") + " " + (q.text || "") + " " + (q.topic || "") + " " + (q.source || "") + " " + (q.examType || ""))
           .toLowerCase()
           .includes(query)
       );
@@ -1692,6 +1779,7 @@
         <div class="q-card-top">
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <strong>${escapeHtml(indexLabel)}</strong>
+            <span class="badge">${escapeHtml(q.year || detectYearFromText((q.text || "") + " " + (q.source || "")))}</span>
             <span class="topic-tag">${escapeHtml(q.topic)}</span>
             <span class="meta-tag">${escapeHtml(q.source || "Havuz")}</span>
             ${q.answer ? `<span class="meta-tag">Cevap: ${escapeHtml(q.answer)}</span>` : ""}
@@ -1730,6 +1818,10 @@
           <button class="btn-danger" onclick="deleteQuestion('${q.id}')">Sil</button>
         </div>
         <div class="q-edit-row">
+          <span class="meta-tag">Yıl:</span>
+          <select onchange="updateQuestionMeta('${q.id}', 'year', this.value)">
+            ${YEARS.map(y => `<option value="${y}" ${(q.year || detectYearFromText((q.text || "") + " " + (q.source || ""))) === y ? "selected" : ""}>${y}</option>`).join("")}
+          </select>
           <span class="meta-tag">Konu:</span>
           <select onchange="updateQuestionMeta('${q.id}', 'topic', this.value)">
             ${TOPICS.map(t => `<option value="${t}" ${q.topic === t ? "selected" : ""}>${t}</option>`).join("")}
