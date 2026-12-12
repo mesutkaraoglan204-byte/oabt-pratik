@@ -533,7 +533,6 @@
     <option value="20">Mini Test (20 Soru)</option>
     <option value="25">Mini Test (25 Soru)</option>
   </select>
-
 </div>
 
 <div class="main-grid">
@@ -861,6 +860,41 @@
     if (!el) return;
     el.textContent = msg || "";
     el.style.color = isError ? "#f87171" : "#38bdf8";
+  }
+
+  function compressDataUrl(dataUrl, maxWidth = 1100, quality = 0.72) {
+    return new Promise((resolve) => {
+      if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) {
+        resolve("");
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          let w = img.naturalWidth || img.width || 1;
+          let h = img.naturalHeight || img.height || 1;
+          if (w > maxWidth) {
+            h = Math.max(1, Math.round((h * maxWidth) / w));
+            w = maxWidth;
+          }
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const out = c.toDataURL("image/jpeg", quality);
+          c.width = 0;
+          c.height = 0;
+          resolve(out && out.length > 100 ? out : dataUrl);
+        } catch (_) {
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
   }
 
   function setPdfActionButtonsEnabled(enabled) {
@@ -1296,7 +1330,7 @@
     }
   }
 
-  function cropRectToDataUrl(sourceCanvas, rect) {
+  async function cropRectToDataUrl(sourceCanvas, rect) {
     const tmp = document.createElement("canvas");
     tmp.width = Math.max(1, Math.floor(rect.w));
     tmp.height = Math.max(1, Math.floor(rect.h));
@@ -1305,7 +1339,10 @@
       rect.x, rect.y, rect.w, rect.h,
       0, 0, tmp.width, tmp.height
     );
-    return tmp.toDataURL("image/png");
+    const rawUrl = tmp.toDataURL("image/jpeg", 0.75);
+    tmp.width = 0;
+    tmp.height = 0;
+    return await compressDataUrl(rawUrl, 1000, 0.72);
   }
 
   async function resolveTopicForItem(selectedTopic, extractedText, imageDataUrl) {
@@ -1323,7 +1360,11 @@
       return;
     }
     const sourceCanvas = document.getElementById("pdfCanvas");
-    const imageDataUrl = cropRectToDataUrl(sourceCanvas, state.cropRect);
+    const imageDataUrl = await cropRectToDataUrl(sourceCanvas, state.cropRect);
+    if (!imageDataUrl) {
+      setStatus("cropStatus", "Kırpılan görsel üretilemedi; tekrar dene.", true);
+      return;
+    }
     const selectedTopic = document.getElementById("cropTopicSelect").value;
     const answer = document.getElementById("cropAnswerSelect").value;
 
@@ -1362,7 +1403,8 @@
     let added = 0;
 
     for (const r of state.multiCrops) {
-      const img = cropRectToDataUrl(srcCanvas, r);
+      const img = await cropRectToDataUrl(srcCanvas, r);
+      if (!img) continue;
       if (selectedTopic === "Otomatik") {
         setStatus("cropStatus", `${added + 1}/${state.multiCrops.length} kutu için konu bulunuyor...`);
       }
@@ -1520,16 +1562,19 @@
       };
     }
 
-    const viewport = page.getViewport({ scale: 1.05 });
+    const viewport = page.getViewport({ scale: 1.0 });
     const tmpCanvas = document.createElement("canvas");
-    tmpCanvas.width = Math.floor(viewport.width);
-    tmpCanvas.height = Math.floor(viewport.height);
+    tmpCanvas.width = Math.max(1, Math.floor(viewport.width));
+    tmpCanvas.height = Math.max(1, Math.floor(viewport.height));
     const ctx = tmpCanvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, tmpCanvas.width, tmpCanvas.height);
     await page.render({ canvasContext: ctx, viewport }).promise;
 
-    const imageDataUrl = tmpCanvas.toDataURL("image/jpeg", 0.78);
+    const rawUrl = tmpCanvas.toDataURL("image/jpeg", 0.72);
     tmpCanvas.width = 0;
     tmpCanvas.height = 0;
+    const imageDataUrl = await compressDataUrl(rawUrl, 1050, 0.7);
 
     const topic = selectedTopic !== "Otomatik"
       ? selectedTopic
@@ -1604,7 +1649,12 @@
       return;
     }
 
-    const pushItem = async (imageBase64) => {
+    const pushItem = async (rawBase64) => {
+      const imageBase64 = rawBase64 ? await compressDataUrl(rawBase64, 1050, 0.72) : "";
+      if (file && !imageBase64) {
+        setStatus("cropStatus", "Görsel işlenemedi; farklı bir görsel dene.", true);
+        return;
+      }
       const topic = await resolveTopicForItem(selectedTopic, text, imageBase64);
       const manualYear = document.getElementById("manualYearSelect")?.value || "2026";
       state.questions.unshift({
@@ -2012,7 +2062,6 @@
 
     window.print();
   }
-
 
   function parseSideBySideTokens(rawStr) {
     const str = String(rawStr || "").trim();
