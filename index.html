@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.1</title>
+<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.2</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
@@ -360,9 +360,16 @@
 
   .q-shortcut-input {
     width: 100%;
-    min-height: 58px;
+    min-height: 76px;
     margin-top: 6px;
     font-size: 12px;
+  }
+
+  .shortcut-status {
+    font-size: 11.5px;
+    color: #38bdf8;
+    margin-top: 6px;
+    min-height: 16px;
   }
 
   .ans-key-strip-box {
@@ -805,6 +812,8 @@
     isDrawingInk: false,
     pageDrawings: {},
     openShortcutIds: {},
+    shortcutBusyIds: {},
+    shortcutStatusMsgs: {},
     answerKeyMap: {},
     answerKeyPages: [],
     questions: [],
@@ -1695,6 +1704,97 @@
     setStatus("aiStatus", "Kaynak soru aktarıldı; 'YZ Benzer Üret'e basabilirsin.");
   }
 
+  function parseAiShortcutResponse(data) {
+    if (!data) return "";
+    if (typeof data === "string") return data.trim();
+    if (typeof data.pratikYol === "string" && data.pratikYol.trim()) return data.pratikYol.trim();
+    if (typeof data.shortcut === "string" && data.shortcut.trim()) return data.shortcut.trim();
+    if (typeof data.cozum === "string" && data.cozum.trim()) return data.cozum.trim();
+    if (typeof data.cevabi === "string" && data.cevabi.trim()) return data.cevabi.trim();
+    if (typeof data.text === "string" && data.text.trim()) return data.text.trim();
+    if (typeof data.soru === "string" && data.soru.trim()) return data.soru.trim();
+    if (Array.isArray(data.sorular) && data.sorular.length) {
+      const first = data.sorular[0];
+      if (typeof first === "string") return first.trim();
+      if (first && typeof first === "object") {
+        return String(first.pratikYol || first.cozum || first.soru || first.tamMetin || "").trim();
+      }
+    }
+    return "";
+  }
+
+  async function generateShortcutWithAi(questionId) {
+    const q = state.questions.find(item => item.id === questionId);
+    if (!q || state.shortcutBusyIds[questionId]) return;
+
+    const currentText = (q.userText || q.text || "").trim();
+    const hasImage = Boolean(q.image && q.image.startsWith("data:image/"));
+
+    if (!currentText && !hasImage) {
+      state.shortcutStatusMsgs[questionId] = "Bu soruda ne metin ne de görsel var.";
+      renderPool();
+      return;
+    }
+
+    state.shortcutBusyIds[questionId] = true;
+    state.openShortcutIds[questionId] = true;
+    state.shortcutStatusMsgs[questionId] = hasImage && currentText
+      ? "Görsel ve metin birlikte YZ'ye gönderiliyor (10 sn pratik yol hazırlanıyor)..."
+      : hasImage
+        ? "Soru görseli YZ'ye gönderiliyor (10 sn pratik yol hazırlanıyor)..."
+        : "Soru metni YZ'ye gönderiliyor (10 sn pratik yol hazırlanıyor)...";
+    renderPool();
+
+    const promptPayload = {
+      mod: "10_sn_pratik_yol",
+      gorev: "Bu matematik sorusunu sınavda 10 saniyede çözmenin en kısa pratik yolunu, kritik taktiği ve varsa şık eleme/kestirme adımlarını net, öz ve anlaşılır Türkçe ile yaz.",
+      soru: currentText || `[Görsel matematik sorusu - Konu: ${q.topic || "Genel"}]`,
+      gorsel: hasImage ? q.image : "",
+      image: hasImage ? q.image : "",
+      konu: q.topic || "Genel",
+      sinav: q.examType || state.examType,
+      cevap: q.answer || "",
+      adet: 1
+    };
+
+    try {
+      let response = await fetch("/api/benzer-soru", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(promptPayload)
+      });
+
+      if (response.status === 404) {
+        response = await fetch("/api/pratik-yol", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(promptPayload)
+        });
+      }
+
+      if (!response.ok) {
+        throw new Error(`Sunucu yanıtı: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const generated = parseAiShortcutResponse(data);
+      if (!generated) {
+        throw new Error("YZ'den pratik yol metni dönmedi.");
+      }
+
+      q.shortcut = generated;
+      const inputEl = document.getElementById("shortcutInput_" + questionId);
+      if (inputEl) inputEl.value = generated;
+      saveState();
+      state.shortcutStatusMsgs[questionId] = "10 sn pratik yol kutuya geldi! İstersen düzenleyip Kaydet'e bas.";
+    } catch (err) {
+      state.shortcutStatusMsgs[questionId] = `Hata: ${err.message}`;
+    } finally {
+      state.shortcutBusyIds[questionId] = false;
+      renderPool();
+    }
+  }
+
   async function generateSimilarQuestions() {
     const topic = document.getElementById("aiTopicSelect").value;
     const count = Math.min(10, Math.max(1, parseInt(document.getElementById("aiBatchCount").value, 10) || 1));
@@ -1798,6 +1898,10 @@
     state.openShortcutIds[id] = true;
     renderPool();
     startQuick10SecSolve();
+    const q = state.questions.find(item => item.id === id);
+    if (q && !(q.shortcut && q.shortcut.trim()) && !state.shortcutBusyIds[id]) {
+      generateShortcutWithAi(id);
+    }
   }
 
   function toggleShortcutEditor(id) {
@@ -1811,6 +1915,7 @@
     if (!q || !textarea) return;
     q.shortcut = textarea.value.trim();
     state.openShortcutIds[id] = false;
+    state.shortcutStatusMsgs[id] = "";
     saveState();
     renderPool();
     setStatus("cropStatus", "Bu soru için 10 Sn Çöz pratik yolu kaydedildi.");
@@ -1820,6 +1925,8 @@
     const inExam = state.activeExamIds.includes(q.id);
     const hasShortcut = Boolean(q.shortcut && q.shortcut.trim());
     const isEditingShortcut = Boolean(state.openShortcutIds[q.id]);
+    const isBusy = Boolean(state.shortcutBusyIds[q.id]);
+    const shortcutMsg = state.shortcutStatusMsgs[q.id] || "";
 
     return `
       <div class="q-card">
@@ -1840,17 +1947,24 @@
         ${q.topic === "Cevap Anahtarı" ? renderAnswerKeySideBySideBlock(q) : ""}
         ${hasShortcut && !isEditingShortcut ? `
           <div class="q-shortcut-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
               <strong style="font-size:12px; color:#38bdf8;">10 Sn Çöz (Pratik Yol)</strong>
-              <button class="btn-ghost" style="padding:2px 7px; font-size:11px;" onclick="toggleShortcutEditor('${q.id}')">Düzenle</button>
+              <div style="display:flex; gap:4px;">
+                <button class="btn-purple" style="padding:2px 7px; font-size:11px;" onclick="generateShortcutWithAi('${q.id}')" ${isBusy ? "disabled" : ""}>${isBusy ? "Yazılıyor..." : "YZ ile Yenile"}</button>
+                <button class="btn-ghost" style="padding:2px 7px; font-size:11px;" onclick="toggleShortcutEditor('${q.id}')">Düzenle</button>
+              </div>
             </div>
             <div class="q-shortcut-text">${escapeHtml(q.shortcut)}</div>
           </div>
         ` : ""}
         ${isEditingShortcut ? `
           <div class="q-shortcut-box">
-            <strong style="font-size:12px; color:#38bdf8;">10 Sn Çöz — Sadece Bu Soru İçin Pratik Yol</strong>
-            <textarea id="shortcutInput_${q.id}" class="q-shortcut-input" placeholder="Bu soruya özel kısa taktiği veya pratik çözümü yaz...">${escapeHtml(q.shortcut || "")}</textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong style="font-size:12px; color:#38bdf8;">10 Sn Çöz — Sadece Bu Soru İçin Pratik Yol</strong>
+              <button class="btn-purple" style="padding:3px 9px; font-size:11px;" onclick="generateShortcutWithAi('${q.id}')" ${isBusy ? "disabled" : ""}>${isBusy ? "YZ Düşünüyor..." : "YZ ile Pratik Yol Getir ✨"}</button>
+            </div>
+            <textarea id="shortcutInput_${q.id}" class="q-shortcut-input" placeholder="YZ ile Pratik Yol Getir'e basabilir veya kısa taktiği buraya yazabilirsin...">${escapeHtml(q.shortcut || "")}</textarea>
+            ${shortcutMsg ? `<div class="shortcut-status">${escapeHtml(shortcutMsg)}</div>` : ""}
             <div class="q-actions">
               <button class="btn-success" onclick="saveQuestionShortcut('${q.id}')">Kaydet</button>
               <button class="btn-ghost" onclick="toggleShortcutEditor('${q.id}')">Kapat</button>
@@ -1859,6 +1973,7 @@
         ` : ""}
         <div class="q-actions">
           <button class="btn-warn" onclick="runCard10SecSolve('${q.id}')">10 Sn'de Çöz</button>
+          <button class="btn-purple" onclick="generateShortcutWithAi('${q.id}')" ${isBusy ? "disabled" : ""}>${isBusy ? "YZ Yazıyor..." : "YZ Pratik Yol"}</button>
           <button class="btn-ghost" onclick="toggleShortcutEditor('${q.id}')">${hasShortcut ? "10 Sn Çöz Notu" : "+ 10 Sn Çöz Ekle"}</button>
           <button class="btn-ghost" onclick="toggleExamItem('${q.id}')">${inExam ? "Denemeden Çıkar" : "Denemeye Al"}</button>
           <button class="btn-ghost" onclick="sendToAiGenerator('${q.id}')">YZ Benzer Üret</button>
