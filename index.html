@@ -1,2242 +1,282 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.2</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<style>
-  :root {
-    --bg: #0b1120;
-    --panel: #111827;
-    --card: #1e293b;
-    --card-2: #0f172a;
-    --border: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-2: #22c55e;
-    --warn: #f59e0b;
-    --danger: #ef4444;
-    --purple: #a855f7;
-  }
-
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.45;
-  }
-
-  header {
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 30;
-  }
-
-  .brand {
-    font-weight: 700;
-    font-size: 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .badge {
-    background: rgba(56, 189, 248, 0.15);
-    color: var(--accent);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  .top-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-
-  button, select, input, textarea {
-    font-family: inherit;
-    color: var(--text);
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 11px;
-    font-size: 13px;
-  }
-
-  button {
-    cursor: pointer;
-    font-weight: 600;
-    transition: opacity 0.15s, transform 0.08s, background 0.15s;
-  }
-
-  button:hover { opacity: 0.92; }
-  button:active { transform: scale(0.98); }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-  .btn-primary { background: #0284c7; border-color: #0ea5e9; color: #fff; }
-  .btn-success { background: #15803d; border-color: #22c55e; color: #fff; }
-  .btn-warn { background: #b45309; border-color: #f59e0b; color: #fff; }
-  .btn-danger { background: #991b1b; border-color: #ef4444; color: #fff; }
-  .btn-purple { background: #6b21a8; border-color: #a855f7; color: #fff; }
-  .btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); }
-  .btn-ghost.active { background: rgba(56, 189, 248, 0.16); color: var(--accent); border-color: var(--accent); }
-
-  .exam-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 10px 16px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    align-items: center;
-  }
-
-  .main-grid {
-    display: grid;
-    grid-template-columns: 1.25fr 1fr;
-    gap: 14px;
-    padding: 14px 16px;
-    align-items: start;
-  }
-
-  @media (max-width: 980px) {
-    .main-grid { grid-template-columns: 1fr; }
-  }
-
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-  }
-
-  .panel-header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .panel-title {
-    font-size: 15px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .sub-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-
-  .draw-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .color-dot {
-    width: 18px;
-    height: 18px;
-    border-radius: 999px;
-    border: 2px solid transparent;
-    cursor: pointer;
-    padding: 0;
-  }
-
-  .color-dot.active {
-    border-color: #ffffff;
-    transform: scale(1.12);
-  }
-
-  .pdf-stage-wrap {
-    position: relative;
-    background: #060a14;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    min-height: 360px;
-    max-height: 72vh;
-    overflow: auto;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 12px;
-  }
-
-  .pdf-canvas-box {
-    position: relative;
-    display: inline-block;
-    user-select: none;
-    touch-action: none;
-  }
-
-  canvas#pdfCanvas {
-    display: block;
-    border-radius: 4px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-  }
-
-  .crop-box, .multi-crop-box {
-    position: absolute;
-    border: 2px dashed #38bdf8;
-    background: rgba(56, 189, 248, 0.22);
-    pointer-events: none;
-    display: none;
-    z-index: 15;
-  }
-
-  .multi-crop-box {
-    display: block;
-    border-color: #c084fc;
-    background: rgba(168, 85, 247, 0.18);
-  }
-
-  .crop-mode-active {
-    cursor: crosshair !important;
-  }
-
-  .empty-hint {
-    color: var(--muted);
-    text-align: center;
-    padding: 36px 16px;
-    font-size: 13.5px;
-    max-width: 440px;
-    margin: auto;
-  }
-
-  .pool-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    max-height: 62vh;
-    overflow-y: auto;
-    padding-right: 4px;
-  }
-
-  .topic-group-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--purple);
-    border-radius: 8px;
-    padding: 7px 10px;
-    font-size: 12.5px;
-    font-weight: 700;
-    position: sticky;
-    top: 0;
-    z-index: 5;
-  }
-
-  .topic-group-items {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 8px;
-  }
-
-  .q-card {
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 11px;
-  }
-
-  .q-card-top {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-  }
-
-  .topic-tag {
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: rgba(168, 85, 247, 0.18);
-    color: #d8b4fe;
-    border: 1px solid rgba(168, 85, 247, 0.4);
-  }
-
-  .meta-tag {
-    font-size: 11px;
-    color: var(--muted);
-    background: var(--card);
-    padding: 2px 7px;
-    border-radius: 6px;
-  }
-
-  .q-img {
-    max-width: 100%;
-    max-height: 220px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: #fff;
-    display: block;
-    margin: 6px 0;
-  }
-
-  .q-text {
-    font-size: 13px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    margin: 6px 0;
-  }
-
-  .q-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-  }
-
-  .q-actions button {
-    padding: 4px 8px;
-    font-size: 11.5px;
-  }
-
-  .q-edit-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(51, 65, 85, 0.55);
-  }
-
-  .q-edit-row select {
-    padding: 3px 6px;
-    font-size: 11.5px;
-  }
-
-  .q-shortcut-box {
-    margin-top: 8px;
-    padding: 8px;
-    border-radius: 8px;
-    background: var(--card);
-    border: 1px dashed rgba(56, 189, 248, 0.45);
-  }
-
-  .q-shortcut-text {
-    font-size: 12px;
-    color: #e0f2fe;
-    white-space: pre-wrap;
-    margin-top: 6px;
-  }
-
-  .q-shortcut-input {
-    width: 100%;
-    min-height: 76px;
-    margin-top: 6px;
-    font-size: 12px;
-  }
-
-  .shortcut-status {
-    font-size: 11.5px;
-    color: #38bdf8;
-    margin-top: 6px;
-    min-height: 16px;
-  }
-
-  .ans-key-strip-box {
-    margin-top: 8px;
-    padding: 8px;
-    border-radius: 8px;
-    background: var(--card);
-    border: 1px solid rgba(34, 197, 94, 0.45);
-  }
-
-  .ans-key-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 6px;
-  }
-
-  .ans-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    font-size: 11.5px;
-    font-weight: 600;
-  }
-
-  .ans-pill strong {
-    color: var(--accent);
-  }
-
-  .box-card {
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 11px;
-    margin-top: 12px;
-  }
-
-  .form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-
-  @media (max-width: 600px) {
-    .form-row { grid-template-columns: 1fr; }
-  }
-
-  textarea {
-    width: 100%;
-    min-height: 68px;
-    resize: vertical;
-  }
-
-  .optic-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-    gap: 6px;
-    margin-top: 8px;
-  }
-
-  .optic-item {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 8px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12px;
-  }
-
-  .optic-item select {
-    padding: 2px 5px;
-    font-size: 12px;
-  }
-
-  .score-box {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 10px;
-    margin-top: 8px;
-    font-size: 12px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .status-banner {
-    font-size: 12px;
-    color: var(--accent);
-    margin-top: 6px;
-    min-height: 18px;
-  }
-
-  #printableBooklet {
-    display: none;
-  }
-
-  @media print {
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ÖABT Pratik — 10 Sn Çöz &amp; Benzer Soru</title>
+  <style>
+    * { box-sizing: border-box; }
     body {
-      background: #fff !important;
-      color: #000 !important;
-    }
-    header, .exam-tabs, .main-grid, .no-print {
-      display: none !important;
-    }
-    #printableBooklet {
-      display: block !important;
-      padding: 0;
       margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
     }
-    .print-q {
-      page-break-inside: avoid;
-      border-bottom: 1px solid #ccc;
-      padding: 10px 0;
-      margin-bottom: 10px;
+    .box {
+      max-width: 760px;
+      margin: 0 auto 16px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
     }
-    .print-q img {
-      max-width: 100%;
-      max-height: 280px;
-      display: block;
-      margin: 6px 0;
+    h1 { font-size: 1.15rem; margin: 0 0 10px; }
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.95rem;
     }
-  }
-</style>
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #2563eb;
+      color: #fff;
+    }
+    button.secondary { background: #334155; }
+    button.green { background: #059669; }
+    .status { font-size: 0.82rem; color: #94a3b8; margin-top: 6px; }
+    .out {
+      white-space: pre-wrap;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+    .soru-kart {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .cevap { margin-top: 8px; color: #34d399; font-weight: 600; }
+  </style>
 </head>
 <body>
-
-<header>
-  <div class="brand">
-    <span>Birleşik Sınav &amp; Soru Havuzu</span>
-    <span class="badge" id="examSummaryBadge">ÖABT İlkmat • 1. Deneme</span>
+  <div class="box">
+    <h1>Gemini API Ayarı (Tarayıcıda Saklanır)</h1>
+    <label for="apiKeyInput">Gemini API Anahtarı</label>
+    <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+    <div class="row">
+      <button class="green" id="saveKeyBtn" type="button">Anahtarı Kaydet</button>
+      <button class="secondary" id="clearKeyBtn" type="button">Anahtarı Sil</button>
+    </div>
+    <div class="status" id="keyStatus">Anahtar kontrol ediliyor...</div>
   </div>
 
-  <div class="top-controls">
-    <span class="meta-tag" id="timerDisplay">90:00</span>
-    <button class="btn-primary" id="timerToggleBtn" onclick="toggleTimer()">Başlat</button>
-    <button class="btn-warn" id="quick10SecBtn" onclick="startQuick10SecSolve()">10 Sn'de Çöz</button>
-    <button class="btn-ghost" onclick="resetTimer()">Sıfırla</button>
-    <button class="btn-success" onclick="printBooklet(false)">A4 PDF Kitapçık</button>
-    <button class="btn-purple" onclick="printBooklet(true)">Çözümlü PDF</button>
+  <div class="box">
+    <h1>Soru &amp; 10 Sn Pratik Çözüm</h1>
+    <label for="sinavSelect">Sınav / Alan</label>
+    <select id="sinavSelect">
+      <option value="ÖABT İlköğretim Matematik">ÖABT İlköğretim Matematik</option>
+      <option value="TYT Matematik">TYT Matematik</option>
+      <option value="AYT Matematik">AYT Matematik</option>
+    </select>
+
+    <label for="konuInput">Konu (Opsiyonel)</label>
+    <input id="konuInput" type="text" placeholder="Örn: Türev, Olasılık, Sayılar..." />
+
+    <label for="soruInput">Soru Metni</label>
+    <textarea id="soruInput" placeholder="Soru metnini buraya yapıştır veya yaz..."></textarea>
+
+    <label for="imgInput">Soru Görseli (Opsiyonel)</label>
+    <input id="imgInput" type="file" accept="image/*" />
+
+    <label for="adetSelect">Benzer Soru Adedi</label>
+    <select id="adetSelect">
+      <option value="1">1 Soru</option>
+      <option value="2">2 Soru</option>
+      <option value="3">3 Soru</option>
+    </select>
+
+    <div class="row">
+      <button id="pratikBtn" type="button">10 Sn Çöz</button>
+      <button class="green" id="benzerBtn" type="button">YZ Benzer Soru Üret</button>
+    </div>
+    <div class="status" id="workStatus">Hazır.</div>
+    <div id="sonucAlan"></div>
   </div>
-</header>
 
-<div class="exam-tabs">
-  <button class="btn-ghost active" data-exam="ÖABT İlkmat" onclick="selectExamType('ÖABT İlkmat', this)">ÖABT İlkmat (50)</button>
-  <button class="btn-ghost" data-exam="TYT Mat" onclick="selectExamType('TYT Mat', this)">TYT Mat (40)</button>
-  <button class="btn-ghost" data-exam="AYT Mat" onclick="selectExamType('AYT Mat', this)">AYT Mat (40)</button>
-  <button class="btn-ghost" data-exam="Diğer" onclick="selectExamType('Diğer', this)">Diğer / Mini Test</button>
+  <script>
+    const STORAGE_KEY = "oabt_gemini_api_key";
+    const MODEL_NAME = "gemini-3.8-flash";
 
-  <span class="meta-tag">Haftalık 3 Deneme:</span>
-  <button class="btn-ghost active" data-week="1" onclick="selectWeekExam(1, this)">1. Deneme</button>
-  <button class="btn-ghost" data-week="2" onclick="selectWeekExam(2, this)">2. Deneme</button>
-  <button class="btn-ghost" data-week="3" onclick="selectWeekExam(3, this)">3. Deneme</button>
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const keyStatus = document.getElementById("keyStatus");
+    const workStatus = document.getElementById("workStatus");
+    const sonucAlan = document.getElementById("sonucAlan");
 
-  <select id="miniTestCountSelect" onchange="updateMiniTestTarget()">
-    <option value="default">Sınav Standartı</option>
-    <option value="10">Mini Test (10 Soru)</option>
-    <option value="15">Mini Test (15 Soru)</option>
-    <option value="20">Mini Test (20 Soru)</option>
-    <option value="25">Mini Test (25 Soru)</option>
-  </select>
-</div>
-
-<div class="main-grid">
-  <section class="panel">
-    <div class="panel-header">
-      <div class="panel-title">PDF'ten Kırp veya Doğrudan Havuza Aktar</div>
-      <div class="sub-bar" style="margin:0;">
-        <input type="file" id="pdfFileInput" accept="application/pdf" style="display:none;" onchange="handlePdfUpload(event)">
-        <button class="btn-primary" onclick="document.getElementById('pdfFileInput').click()">PDF Seç</button>
-        <button class="btn-ghost" onclick="changePdfPage(-1)">◀ Önceki</button>
-        <span class="meta-tag" id="pdfPageInfo">Sayfa: - / -</span>
-        <button class="btn-ghost" onclick="changePdfPage(1)">Sonraki ▶</button>
-        <button class="btn-ghost" onclick="adjustZoom(-0.15)">- Küçült</button>
-        <button class="btn-ghost" onclick="adjustZoom(0.15)">+ Büyüt</button>
-      </div>
-    </div>
-
-    <div class="sub-bar">
-      <label class="meta-tag" for="cropTopicSelect">Konu Modu:</label>
-      <select id="cropTopicSelect">
-        <option value="Otomatik" selected>Otomatik - Kendisi Bulsun ✨</option>
-        <option value="Analiz">Analiz</option>
-        <option value="Cebir">Cebir</option>
-        <option value="Geometri">Geometri</option>
-        <option value="Olasılık ve İstatistik">Olasılık ve İstatistik</option>
-        <option value="Sayılar ve Temel Kavramlar">Sayılar ve Temel Kavramlar</option>
-        <option value="Diğer">Diğer</option>
-      </select>
-
-      <select id="cropAnswerSelect">
-        <option value="">Cevap: Belirsiz</option>
-        <option value="A">Cevap: A</option>
-        <option value="B">Cevap: B</option>
-        <option value="C">Cevap: C</option>
-        <option value="D">Cevap: D</option>
-        <option value="E">Cevap: E</option>
-      </select>
-
-      <select id="cropYearSelect">
-        <option value="Otomatik" selected>Yıl: Otomatik Tespit</option>
-        <option value="2013">Yıl: 2013</option>
-        <option value="2014">Yıl: 2014</option>
-        <option value="2015">Yıl: 2015</option>
-        <option value="2016">Yıl: 2016</option>
-        <option value="2017">Yıl: 2017</option>
-        <option value="2018">Yıl: 2018</option>
-        <option value="2019">Yıl: 2019</option>
-        <option value="2020">Yıl: 2020</option>
-        <option value="2021">Yıl: 2021</option>
-        <option value="2022">Yıl: 2022</option>
-        <option value="2023">Yıl: 2023</option>
-        <option value="2024">Yıl: 2024</option>
-        <option value="2025">Yıl: 2025</option>
-        <option value="2026">Yıl: 2026</option>
-        <option value="Deneme / Diğer">Yıl: Deneme / Diğer</option>
-      </select>
-
-      <button class="btn-success" id="addCropBtn" onclick="addCroppedQuestionToTopicPool()" disabled>Son Kutuyu Ekle</button>
-      <button class="btn-purple" id="addMultiBtn" onclick="addSelectedCropsToPool()" disabled>Seçilenleri Havuza Ekle (<span id="multiCount">0</span>)</button>
-      <button class="btn-warn" id="directPageToPoolBtn" onclick="importCurrentPdfPageToPool()" disabled>Bu Sayfayı Havuza Ekle</button>
-      <button class="btn-primary" id="directAllPdfToPoolBtn" onclick="importEntirePdfToPool()" disabled>Tüm PDF'i Havuza Aktar</button>
-      <button class="btn-ghost" onclick="clearCropSelection()">Seçimi Temizle</button>
-    </div>
-
-    <div class="draw-controls">
-      <button class="btn-ghost" id="toggleDrawBtn" onclick="toggleDrawMode()">Kalem: Kapalı</button>
-      <button class="color-dot active" style="background:#ef4444;" onclick="setDrawColor('#ef4444', this)" title="Kırmızı"></button>
-      <button class="color-dot" style="background:#38bdf8;" onclick="setDrawColor('#38bdf8', this)" title="Mavi"></button>
-      <button class="color-dot" style="background:#22c55e;" onclick="setDrawColor('#22c55e', this)" title="Yeşil"></button>
-      <button class="btn-ghost" onclick="clearPageDrawing()">Sayfa Çizimini Sil</button>
-      <span class="meta-tag">Parmağınla 1 veya birden fazla kutu çizip ekleyebilir ya da PDF'i doğrudan havuza aktarabilirsin.</span>
-    </div>
-
-    <div class="pdf-stage-wrap">
-      <div class="pdf-canvas-box" id="pdfCanvasBox">
-        <canvas id="pdfCanvas"></canvas>
-        <div class="crop-box" id="cropBox"></div>
-      </div>
-      <div class="empty-hint" id="pdfEmptyHint">
-        <strong>PDF Seç</strong> butonuna basarak deneme veya soru bankası PDF'ini aç.
-        İster parmağınla soru etrafında kutu çizip <strong>Seçilenleri Havuza Ekle</strong> de, ister <strong>Bu Sayfayı Havuza Ekle / Tüm PDF'i Havuza Aktar</strong> ile doğrudan havuza gönder.
-      </div>
-    </div>
-
-    <div class="status-banner" id="cropStatus"></div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-header">
-      <div class="panel-title">Konu Konu Havuz &amp; Deneme Listesi</div>
-      <div class="sub-bar" style="margin:0;">
-        <select id="poolGroupModeSelect" onchange="renderPool()">
-          <option value="grouped" selected>Görünüm: Konu Konu Ayrılmış</option>
-          <option value="flat">Görünüm: Tek Liste</option>
-        </select>
-        <select id="yearFilterSelect" onchange="renderPool()">
-          <option value="Tümü" selected>Tüm Yıllar (2013–2026)</option>
-          <option value="2013">2013 Soruları</option>
-          <option value="2014">2014 Soruları</option>
-          <option value="2015">2015 Soruları</option>
-          <option value="2016">2016 Soruları</option>
-          <option value="2017">2017 Soruları</option>
-          <option value="2018">2018 Soruları</option>
-          <option value="2019">2019 Soruları</option>
-          <option value="2020">2020 Soruları</option>
-          <option value="2021">2021 Soruları</option>
-          <option value="2022">2022 Soruları</option>
-          <option value="2023">2023 Soruları</option>
-          <option value="2024">2024 Soruları</option>
-          <option value="2025">2025 Soruları</option>
-          <option value="2026">2026 Soruları</option>
-          <option value="Deneme / Diğer">Deneme / Diğer</option>
-        </select>
-        <select id="topicFilterSelect" onchange="renderPool()">
-          <option value="Tümü">Tüm Konular</option>
-          <option value="Analiz">Analiz</option>
-          <option value="Cebir">Cebir</option>
-          <option value="Geometri">Geometri</option>
-          <option value="Olasılık ve İstatistik">Olasılık ve İstatistik</option>
-          <option value="Sayılar ve Temel Kavramlar">Sayılar ve Temel Kavramlar</option>
-          <option value="Cevap Anahtarı">Cevap Anahtarı</option>
-          <option value="Diğer">Diğer</option>
-        </select>
-        <button class="btn-warn" onclick="buildExamFromPool()">Deneme / Test Kur</button>
-      </div>
-    </div>
-
-    <div class="sub-bar" style="justify-content: space-between;">
-      <span class="meta-tag" id="poolStats">Havuz: 0 soru</span>
-      <span class="meta-tag" id="targetStats">Hedef Soru: 50</span>
-    </div>
-
-    <div style="background:#0f172a; padding:8px; border-radius:10px; border:1px solid var(--border); margin-bottom:10px;">
-      <input id="poolSearchInput" placeholder="Havuzda ara: limit, türev, matris, üçgen, sayfa..." style="width:100%; padding:9px 11px; font-size:13px;" oninput="renderPool()" />
-    </div>
-
-    <div class="pool-list" id="poolList"></div>
-
-    <div class="box-card">
-      <div class="panel-title" style="font-size:13.5px; margin-bottom:8px;">Sen de Soru Ekle (Konusuna Gönder)</div>
-      <div class="form-row">
-        <select id="manualTopicSelect">
-          <option value="Otomatik" selected>Otomatik - Kendisi Bulsun ✨</option>
-          <option value="Analiz">Analiz</option>
-          <option value="Cebir">Cebir</option>
-          <option value="Geometri">Geometri</option>
-          <option value="Olasılık ve İstatistik">Olasılık ve İstatistik</option>
-          <option value="Sayılar ve Temel Kavramlar">Sayılar ve Temel Kavramlar</option>
-          <option value="Diğer">Diğer</option>
-        </select>
-        <select id="manualYearSelect">
-          <option value="2013">Yıl: 2013</option>
-          <option value="2014">Yıl: 2014</option>
-          <option value="2015">Yıl: 2015</option>
-          <option value="2016">Yıl: 2016</option>
-          <option value="2017">Yıl: 2017</option>
-          <option value="2018">Yıl: 2018</option>
-          <option value="2019">Yıl: 2019</option>
-          <option value="2020">Yıl: 2020</option>
-          <option value="2021">Yıl: 2021</option>
-          <option value="2022">Yıl: 2022</option>
-          <option value="2023">Yıl: 2023</option>
-          <option value="2024">Yıl: 2024</option>
-          <option value="2025">Yıl: 2025</option>
-          <option value="2026" selected>Yıl: 2026</option>
-          <option value="Deneme / Diğer">Yıl: Deneme / Diğer</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <select id="manualAnswerSelect">
-          <option value="">Cevap Anahtarı (Opsiyonel)</option>
-          <option value="A">A</option>
-          <option value="B">B</option>
-          <option value="C">C</option>
-          <option value="D">D</option>
-          <option value="E">E</option>
-        </select>
-        <div></div>
-      </div>
-      <textarea id="manualQuestionText" placeholder="Soru metnini yaz (veya aşağıdan şekil/görsel ekle)..."></textarea>
-      <div class="sub-bar" style="margin-top:8px; margin-bottom:0;">
-        <input type="file" id="manualImageInput" accept="image/*" style="max-width:210px;">
-        <button class="btn-success" onclick="addManualQuestion()">Konu Havuzuna Ekle</button>
-      </div>
-    </div>
-
-    <div class="box-card">
-      <div class="panel-title" style="font-size:13.5px; margin-bottom:8px;">YZ Benzer Soru Üret (/api/benzer-soru)</div>
-      <div class="form-row">
-        <select id="aiTopicSelect">
-          <option value="Analiz">Analiz</option>
-          <option value="Cebir">Cebir</option>
-          <option value="Geometri">Geometri</option>
-          <option value="Olasılık ve İstatistik">Olasılık ve İstatistik</option>
-          <option value="Sayılar ve Temel Kavramlar">Sayılar ve Temel Kavramlar</option>
-          <option value="Diğer">Diğer</option>
-        </select>
-        <input type="number" id="aiBatchCount" min="1" max="10" value="1" placeholder="Adet (1-10)">
-      </div>
-      <textarea id="aiSourceText" placeholder="Benzeri üretilecek örnek soru metnini yapıştır veya havuzdaki bir sorudan 'YZ Benzer Üret'e bas..."></textarea>
-      <div class="sub-bar" style="margin-top:8px; margin-bottom:0;">
-        <button class="btn-purple" id="aiGenerateBtn" onclick="generateSimilarQuestions()">YZ Benzer Soru Üret</button>
-        <span class="status-banner" id="aiStatus" style="margin:0;"></span>
-      </div>
-    </div>
-
-    <div class="box-card">
-      <div class="panel-header" style="margin-bottom:8px; padding-bottom:6px;">
-        <div class="panel-title" style="font-size:13.5px;">Optik Form &amp; Cevap Takibi</div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn-success" onclick="applyAnswerKeyToOptic()">Cevapları Optiğe Aktar</button>
-          <button class="btn-ghost" onclick="clearOptics()">Optiği Temizle</button>
-        </div>
-      </div>
-      <div class="optic-grid" id="opticGrid"></div>
-      <div class="score-box" id="opticSummaryBox">
-        <span id="opticFilledCount">İşaretlenen: 0</span>
-        <span id="opticCorrectCount">Cevap Anahtarlı Soru: 0</span>
-        <span id="opticNetScore">Doğru / Yanlış / Net: -</span>
-      </div>
-    </div>
-  </section>
-</div>
-
-<div id="printableBooklet"></div>
-
-<script>
-  if (window.pdfjsLib) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  }
-
-  const EXAM_STANDARDS = {
-    "ÖABT İlkmat": { count: 50, minutes: 90 },
-    "TYT Mat": { count: 40, minutes: 60 },
-    "AYT Mat": { count: 40, minutes: 75 },
-    "Diğer": { count: 20, minutes: 35 }
-  };
-
-  const TOPICS = [
-    "Analiz",
-    "Cebir",
-    "Geometri",
-    "Olasılık ve İstatistik",
-    "Sayılar ve Temel Kavramlar",
-    "Cevap Anahtarı",
-    "Diğer"
-  ];
-
-  const ANSWERS = ["", "A", "B", "C", "D", "E"];
-  const YEARS = ["2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026", "Deneme / Diğer"];
-  const STORAGE_KEY = "birlesik_sinav_havuzu_v4";
-
-  const state = {
-    examType: "ÖABT İlkmat",
-    weekExam: 1,
-    miniTestCount: "default",
-    pdfDoc: null,
-    pdfFileName: "",
-    pdfPageNum: 1,
-    pdfScale: 1.15,
-    isRendering: false,
-    pendingPageNum: null,
-    cropRect: null,
-    multiCrops: [],
-    isDragging: false,
-    dragStart: { x: 0, y: 0 },
-    drawMode: false,
-    drawColor: "#ef4444",
-    isDrawingInk: false,
-    pageDrawings: {},
-    openShortcutIds: {},
-    shortcutBusyIds: {},
-    shortcutStatusMsgs: {},
-    answerKeyMap: {},
-    answerKeyPages: [],
-    questions: [],
-    activeExamIds: [],
-    optics: {},
-    timerSeconds: 90 * 60,
-    timerInterval: null
-  };
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.questions)) state.questions = parsed.questions;
-        if (parsed.optics && typeof parsed.optics === "object") state.optics = parsed.optics;
-        if (parsed.answerKeyMap && typeof parsed.answerKeyMap === "object") state.answerKeyMap = parsed.answerKeyMap;
-        if (Array.isArray(parsed.answerKeyPages)) state.answerKeyPages = parsed.answerKeyPages;
-      }
-    } catch (e) {
-      console.warn("Kayıt okunamadı:", e);
+    function getApiKey() {
+      return (localStorage.getItem(STORAGE_KEY) || apiKeyInput.value || "").trim();
     }
-  }
 
-  function saveState() {
-    const buildPayload = () => JSON.stringify({
-      questions: state.questions,
-      optics: state.optics,
-      answerKeyMap: state.answerKeyMap,
-      answerKeyPages: state.answerKeyPages
-    });
-    try {
-      localStorage.setItem(STORAGE_KEY, buildPayload());
-      return true;
-    } catch (e) {
-      for (let i = state.questions.length - 1; i >= 0; i--) {
-        if (state.questions[i].image) {
-          state.questions[i].image = "";
-          try {
-            localStorage.setItem(STORAGE_KEY, buildPayload());
-            setStatus("cropStatus", "Tarayıcı depolama alanı dolduğu için eski bazı görseller temizlendi; sorular korundu.", true);
-            return true;
-          } catch (_) {}
-        }
+    function refreshKeyStatus() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        apiKeyInput.value = saved;
+        keyStatus.textContent = "Anahtar bu tarayıcıda kayıtlı (sayfa kaynağında görünmez).";
+      } else {
+        keyStatus.textContent = "Henüz kayıtlı anahtar yok. Anahtarı girip Kaydet'e bas.";
       }
-      setStatus("cropStatus", `Tarayıcı depolama sınırı doldu (${state.questions.length} soru aktif). Eski soruları silebilirsin.`, true);
-      return false;
     }
-  }
 
-  function setStatus(elId, msg, isError = false) {
-    const el = document.getElementById(elId);
-    if (!el) return;
-    el.textContent = msg || "";
-    el.style.color = isError ? "#f87171" : "#38bdf8";
-  }
-
-  function compressDataUrl(dataUrl, maxWidth = 860, quality = 0.62) {
-    return new Promise((resolve) => {
-      if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) {
-        resolve("");
+    document.getElementById("saveKeyBtn").addEventListener("click", () => {
+      const val = apiKeyInput.value.trim();
+      if (!val) {
+        keyStatus.textContent = "Önce geçerli bir API anahtarı gir.";
         return;
       }
-      const img = new Image();
-      img.onload = () => {
+      localStorage.setItem(STORAGE_KEY, val);
+      refreshKeyStatus();
+    });
+
+    document.getElementById("clearKeyBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      apiKeyInput.value = "";
+      refreshKeyStatus();
+    });
+
+    function fileToInlinePart(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || "");
+          const match = res.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+          if (!match) return reject(new Error("Görsel okunamadı."));
+          resolve({ inlineData: { mimeType: match[1], data: match[2] } });
+        };
+        reader.onerror = () => reject(new Error("Dosya okuma hatası."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function callGemini({ prompt, file, jsonMode = false }) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        throw new Error("Önce Gemini API anahtarını girip Kaydet'e bas.");
+      }
+
+      const parts = [];
+      const imgPart = await fileToInlinePart(file);
+      if (imgPart) parts.push(imgPart);
+      parts.push({ text: prompt });
+
+      const body = {
+        contents: [{ role: "user", parts }]
+      };
+      if (jsonMode) {
+        body.generationConfig = { responseMimeType: "application/json" };
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `Gemini hatası (${res.status})`);
+      }
+
+      return data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n").trim() || "";
+    }
+
+    document.getElementById("pratikBtn").addEventListener("click", async () => {
+      const sinav = document.getElementById("sinavSelect").value;
+      const konu = document.getElementById("konuInput").value.trim();
+      const soru = document.getElementById("soruInput").value.trim();
+      const file = document.getElementById("imgInput").files[0];
+
+      if (!soru && !file) {
+        workStatus.textContent = "Soru metni gir veya görsel seç.";
+        return;
+      }
+
+      workStatus.textContent = "10 saniyelik pratik yol hazırlanıyor...";
+      sonucAlan.innerHTML = "";
+
+      try {
+        const prompt = [
+          `Sen ${sinav} alanında uzman bir matematik eğitmenisin.`,
+          konu ? `Konu: ${konu}` : "",
+          soru ? `Soru: ${soru}` : "Soru görselde verilmiştir.",
+          "Bu soruyu sınavda 10 saniyede çözmenin en kısa pratik yolunu, kritik kestirmeyi ve dikkat edilmesi gereken noktayı net, kısa ve maddeli Türkçe ile yaz."
+        ].filter(Boolean).join("\n");
+
+        const text = await callGemini({ prompt, file, jsonMode: false });
+        workStatus.textContent = "Tamamlandı.";
+        sonucAlan.innerHTML = `<div class="out">${text.replace(/</g, "&lt;")}</div>`;
+      } catch (err) {
+        workStatus.textContent = `Hata: ${err.message}`;
+      }
+    });
+
+    document.getElementById("benzerBtn").addEventListener("click", async () => {
+      const sinav = document.getElementById("sinavSelect").value;
+      const konu = document.getElementById("konuInput").value.trim();
+      const soru = document.getElementById("soruInput").value.trim();
+      const adet = parseInt(document.getElementById("adetSelect").value, 10) || 1;
+      const file = document.getElementById("imgInput").files[0];
+
+      if (!soru && !file) {
+        workStatus.textContent = "Soru metni gir veya görsel seç.";
+        return;
+      }
+
+      workStatus.textContent = "Benzer sorular üretiliyor...";
+      sonucAlan.innerHTML = "";
+
+      try {
+        const prompt = [
+          `Sen ${sinav} alanında uzman bir matematik soru yazarısın.`,
+          konu ? `Konu: ${konu}` : "",
+          `Verilen soruya benzer, aynı zorluk ve mantıkta ${adet} adet özgün soru üret.`,
+          "Sadece geçerli JSON döndür.",
+          'Biçim: {"sorular":[{"soru":"Soru metni ve şıklar","cevap":"A"}]}',
+          soru ? `Örnek soru:\n${soru}` : "Örnek soru görselde verilmiştir."
+        ].filter(Boolean).join("\n");
+
+        const raw = await callGemini({ prompt, file, jsonMode: true });
+        let parsed;
         try {
-          let w = img.naturalWidth || img.width || 1;
-          let h = img.naturalHeight || img.height || 1;
-          if (w > maxWidth) {
-            h = Math.max(1, Math.round((h * maxWidth) / w));
-            w = maxWidth;
-          }
-          const c = document.createElement("canvas");
-          c.width = w;
-          c.height = h;
-          const ctx = c.getContext("2d");
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-          const out = c.toDataURL("image/jpeg", quality);
-          c.width = 0;
-          c.height = 0;
-          resolve(out && out.length > 100 ? out : dataUrl);
+          parsed = JSON.parse(raw);
         } catch (_) {
-          resolve(dataUrl);
+          parsed = JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
         }
-      };
-      img.onerror = () => resolve(dataUrl);
-      img.src = dataUrl;
-    });
-  }
 
-  function setPdfActionButtonsEnabled(enabled) {
-    ["directPageToPoolBtn", "directAllPdfToPoolBtn"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.disabled = !enabled;
-    });
-  }
-
-  function getTargetQuestionCount() {
-    if (state.miniTestCount !== "default") {
-      return parseInt(state.miniTestCount, 10);
-    }
-    return EXAM_STANDARDS[state.examType]?.count || 40;
-  }
-
-  function updateExamHeader() {
-    const target = getTargetQuestionCount();
-    const examLabel = state.miniTestCount !== "default"
-      ? `${state.examType} • ${state.weekExam}. Deneme (Mini Test: ${target})`
-      : `${state.examType} • ${state.weekExam}. Deneme (${target} Soru)`;
-    document.getElementById("examSummaryBadge").textContent = examLabel;
-    document.getElementById("targetStats").textContent = `Hedef Soru: ${target}`;
-    renderOpticGrid(Math.min(Math.max(state.activeExamIds.length || target, 10), 50));
-  }
-
-  function selectExamType(type, btn) {
-    state.examType = type;
-    document.querySelectorAll(".exam-tabs [data-exam]").forEach(b => b.classList.remove("active"));
-    if (btn) btn.classList.add("active");
-    resetTimer();
-    updateExamHeader();
-  }
-
-  function selectWeekExam(weekNum, btn) {
-    state.weekExam = weekNum;
-    document.querySelectorAll(".exam-tabs [data-week]").forEach(b => b.classList.remove("active"));
-    if (btn) btn.classList.add("active");
-    updateExamHeader();
-  }
-
-  function updateMiniTestTarget() {
-    state.miniTestCount = document.getElementById("miniTestCountSelect").value;
-    updateExamHeader();
-  }
-
-  function formatTime(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  }
-
-  function toggleTimer() {
-    const btn = document.getElementById("timerToggleBtn");
-    if (state.timerInterval) {
-      clearInterval(state.timerInterval);
-      state.timerInterval = null;
-      btn.textContent = "Başlat";
-      return;
-    }
-    btn.textContent = "Duraklat";
-    state.timerInterval = setInterval(() => {
-      if (state.timerSeconds > 0) {
-        state.timerSeconds -= 1;
-        document.getElementById("timerDisplay").textContent = formatTime(state.timerSeconds);
-      } else {
-        clearInterval(state.timerInterval);
-        state.timerInterval = null;
-        btn.textContent = "Başlat";
-      }
-    }, 1000);
-  }
-
-  function resetTimer() {
-    if (state.timerInterval) {
-      clearInterval(state.timerInterval);
-      state.timerInterval = null;
-      document.getElementById("timerToggleBtn").textContent = "Başlat";
-    }
-    const qBtn = document.getElementById("quick10SecBtn");
-    if (qBtn) qBtn.classList.remove("active");
-    const mins = EXAM_STANDARDS[state.examType]?.minutes || 60;
-    state.timerSeconds = mins * 60;
-    document.getElementById("timerDisplay").textContent = formatTime(state.timerSeconds);
-  }
-
-  function startQuick10SecSolve() {
-    if (state.timerInterval) {
-      clearInterval(state.timerInterval);
-      state.timerInterval = null;
-    }
-    state.timerSeconds = 10;
-    document.getElementById("timerDisplay").textContent = formatTime(state.timerSeconds);
-    const qBtn = document.getElementById("quick10SecBtn");
-    if (qBtn) qBtn.classList.add("active");
-    const tBtn = document.getElementById("timerToggleBtn");
-    tBtn.textContent = "Duraklat";
-
-    state.timerInterval = setInterval(() => {
-      if (state.timerSeconds > 0) {
-        state.timerSeconds -= 1;
-        document.getElementById("timerDisplay").textContent = formatTime(state.timerSeconds);
-      } else {
-        clearInterval(state.timerInterval);
-        state.timerInterval = null;
-        tBtn.textContent = "Başlat";
-        if (qBtn) qBtn.classList.remove("active");
-        setStatus("cropStatus", "10 saniyelik çözme süresi doldu!");
-      }
-    }, 1000);
-  }
-
-  async function handlePdfUpload(event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (!window.pdfjsLib) {
-      setStatus("cropStatus", "PDF.js kütüphanesi yüklenemedi.", true);
-      return;
-    }
-    try {
-      const buf = await file.arrayBuffer();
-      state.pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
-      state.pdfFileName = file.name || "";
-      state.pdfPageNum = 1;
-      document.getElementById("pdfEmptyHint").style.display = "none";
-      setPdfActionButtonsEnabled(true);
-      if (!state.drawMode) {
-        document.getElementById("pdfCanvas").classList.add("crop-mode-active");
-      }
-      setStatus("cropStatus", `"${file.name}" açıldı (${state.pdfDoc.numPages} sayfa). Kutu çizip ekleyebilir veya doğrudan havuza aktarabilirsin.`);
-      queueRenderPage(1);
-    } catch (err) {
-      setStatus("cropStatus", "PDF açılamadı: " + err.message, true);
-    } finally {
-      event.target.value = "";
-    }
-  }
-
-  function queueRenderPage(num) {
-    if (!state.pdfDoc) return;
-    if (state.isRendering) {
-      state.pendingPageNum = num;
-      return;
-    }
-    renderPdfPage(num);
-  }
-
-  async function renderPdfPage(num) {
-    state.isRendering = true;
-    try {
-      const page = await state.pdfDoc.getPage(num);
-      const viewport = page.getViewport({ scale: state.pdfScale });
-      const canvas = document.getElementById("pdfCanvas");
-      const ctx = canvas.getContext("2d");
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-
-      await page.render({ canvasContext: ctx, viewport }).promise;
-      replayPageDrawing(num);
-      state.pdfPageNum = num;
-      clearCropSelection();
-      document.getElementById("pdfPageInfo").textContent = `Sayfa: ${num} / ${state.pdfDoc.numPages}`;
-    } catch (err) {
-      setStatus("cropStatus", "Sayfa çizilemedi: " + err.message, true);
-    } finally {
-      state.isRendering = false;
-      if (state.pendingPageNum !== null) {
-        const next = state.pendingPageNum;
-        state.pendingPageNum = null;
-        renderPdfPage(next);
-      }
-    }
-  }
-
-  function changePdfPage(delta) {
-    if (!state.pdfDoc) return;
-    const nextPage = state.pdfPageNum + delta;
-    if (nextPage >= 1 && nextPage <= state.pdfDoc.numPages) {
-      queueRenderPage(nextPage);
-    }
-  }
-
-  function adjustZoom(delta) {
-    if (!state.pdfDoc) return;
-    const nextScale = Math.min(2.4, Math.max(0.65, +(state.pdfScale + delta).toFixed(2)));
-    if (nextScale !== state.pdfScale) {
-      state.pdfScale = nextScale;
-      queueRenderPage(state.pdfPageNum);
-    }
-  }
-
-  function toggleDrawMode() {
-    state.drawMode = !state.drawMode;
-    const btn = document.getElementById("toggleDrawBtn");
-    const canvas = document.getElementById("pdfCanvas");
-    if (state.drawMode) {
-      clearCropSelection();
-      btn.textContent = "Kalem: Açık";
-      btn.classList.add("active");
-      canvas.classList.remove("crop-mode-active");
-      setStatus("cropStatus", "Kalem modu açık. PDF sayfası üzerinde çizim yapabilirsin.");
-    } else {
-      btn.textContent = "Kalem: Kapalı";
-      btn.classList.remove("active");
-      if (state.pdfDoc) canvas.classList.add("crop-mode-active");
-      setStatus("cropStatus", "Kutu seçme modu aktif.");
-    }
-  }
-
-  function setDrawColor(color, dotEl) {
-    state.drawColor = color;
-    document.querySelectorAll(".color-dot").forEach(d => d.classList.remove("active"));
-    if (dotEl) dotEl.classList.add("active");
-  }
-
-  function replayPageDrawing(pageNum) {
-    const strokes = state.pageDrawings[pageNum];
-    if (!strokes || !strokes.length) return;
-    const canvas = document.getElementById("pdfCanvas");
-    const ctx = canvas.getContext("2d");
-    strokes.forEach(st => {
-      if (!st.points || st.points.length < 2) return;
-      ctx.save();
-      ctx.strokeStyle = st.color;
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(st.points[0].x, st.points[0].y);
-      for (let i = 1; i < st.points.length; i++) {
-        ctx.lineTo(st.points[i].x, st.points[i].y);
-      }
-      ctx.stroke();
-      ctx.restore();
-    });
-  }
-
-  function clearPageDrawing() {
-    if (!state.pdfDoc) return;
-    delete state.pageDrawings[state.pdfPageNum];
-    queueRenderPage(state.pdfPageNum);
-  }
-
-  function getPointerPos(e, canvas) {
-    const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    return {
-      x: Math.max(0, Math.min(canvas.width, (clientX - rect.left) * scaleX)),
-      y: Math.max(0, Math.min(canvas.height, (clientY - rect.top) * scaleY)),
-      visualX: clientX - rect.left,
-      visualY: clientY - rect.top,
-      visualScaleX: rect.width / canvas.width,
-      visualScaleY: rect.height / canvas.height
-    };
-  }
-
-  function initPointerEvents() {
-    const box = document.getElementById("pdfCanvasBox");
-    const canvas = document.getElementById("pdfCanvas");
-    const cropEl = document.getElementById("cropBox");
-    let currentStroke = null;
-
-    const handleDown = (e) => {
-      if (!state.pdfDoc) return;
-      e.preventDefault();
-      const pos = getPointerPos(e, canvas);
-
-      if (state.drawMode) {
-        state.isDrawingInk = true;
-        currentStroke = { color: state.drawColor, points: [{ x: pos.x, y: pos.y }] };
-        if (!state.pageDrawings[state.pdfPageNum]) state.pageDrawings[state.pdfPageNum] = [];
-        state.pageDrawings[state.pdfPageNum].push(currentStroke);
-        return;
-      }
-
-      state.isDragging = true;
-      state.dragStart = pos;
-      state.cropRect = null;
-      document.getElementById("addCropBtn").disabled = true;
-
-      cropEl.style.display = "block";
-      cropEl.style.left = `${pos.visualX}px`;
-      cropEl.style.top = `${pos.visualY}px`;
-      cropEl.style.width = "0px";
-      cropEl.style.height = "0px";
-    };
-
-    const handleMove = (e) => {
-      if (!state.pdfDoc) return;
-
-      if (state.drawMode && state.isDrawingInk && currentStroke) {
-        e.preventDefault();
-        const pos = getPointerPos(e, canvas);
-        const pts = currentStroke.points;
-        const prev = pts[pts.length - 1];
-        pts.push({ x: pos.x, y: pos.y });
-
-        const ctx = canvas.getContext("2d");
-        ctx.save();
-        ctx.strokeStyle = currentStroke.color;
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(prev.x, prev.y);
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
-        ctx.restore();
-        return;
-      }
-
-      if (state.isDragging) {
-        e.preventDefault();
-        const pos = getPointerPos(e, canvas);
-        const x1 = Math.min(state.dragStart.x, pos.x);
-        const y1 = Math.min(state.dragStart.y, pos.y);
-        const w = Math.abs(pos.x - state.dragStart.x);
-        const h = Math.abs(pos.y - state.dragStart.y);
-
-        state.cropRect = { x: x1, y: y1, w, h };
-        cropEl.style.left = `${x1 * pos.visualScaleX}px`;
-        cropEl.style.top = `${y1 * pos.visualScaleY}px`;
-        cropEl.style.width = `${w * pos.visualScaleX}px`;
-        cropEl.style.height = `${h * pos.visualScaleY}px`;
-      }
-    };
-
-    const handleUp = () => {
-      if (state.isDrawingInk) {
-        state.isDrawingInk = false;
-        currentStroke = null;
-      }
-      if (state.isDragging) {
-        state.isDragging = false;
-        if (state.cropRect && state.cropRect.w > 12 && state.cropRect.h > 12) {
-          state.multiCrops.push({ ...state.cropRect });
-          const mcEl = document.getElementById("multiCount");
-          if (mcEl) mcEl.textContent = String(state.multiCrops.length);
-          const mbEl = document.getElementById("addMultiBtn");
-          if (mbEl) mbEl.disabled = false;
-          document.getElementById("addCropBtn").disabled = false;
-
-          const oldBox = document.getElementById("cropBox");
-          const copy = document.createElement("div");
-          copy.className = "multi-crop-box";
-          copy.style.left = oldBox.style.left;
-          copy.style.top = oldBox.style.top;
-          copy.style.width = oldBox.style.width;
-          copy.style.height = oldBox.style.height;
-          document.getElementById("pdfCanvasBox").appendChild(copy);
-
-          setStatus("cropStatus", `${state.multiCrops.length} kutu seçildi. Yeni kutu çizebilir veya havuza ekleyebilirsin.`);
-        } else {
-          clearCropSelection();
-        }
-      }
-    };
-
-    box.addEventListener("mousedown", handleDown);
-    window.addEventListener("mousemove", handleMove);
-    window.addEventListener("mouseup", handleUp);
-
-    box.addEventListener("touchstart", handleDown, { passive: false });
-    window.addEventListener("touchmove", handleMove, { passive: false });
-    window.addEventListener("touchend", handleUp);
-  }
-
-  function clearCropSelection() {
-    state.multiCrops = [];
-    const mc = document.getElementById("multiCount");
-    if (mc) mc.textContent = "0";
-    const mb = document.getElementById("addMultiBtn");
-    if (mb) mb.disabled = true;
-    document.querySelectorAll(".multi-crop-box").forEach(el => el.remove());
-    state.cropRect = null;
-    state.isDragging = false;
-    const cropEl = document.getElementById("cropBox");
-    if (cropEl) cropEl.style.display = "none";
-    const btn = document.getElementById("addCropBtn");
-    if (btn) btn.disabled = true;
-  }
-
-  function isAnswerKeyPage(txt) {
-    const s = (txt || "").toLowerCase();
-    const hasHeading = s.includes("cevap anahtari") || s.includes("cevap anahtarı");
-    const pairs = s.match(/\b\d{1,3}\s*[.\-:]\s*[abcde]\b/gi) || [];
-    const distinctNums = new Set(pairs.map(item => parseInt(item, 10)).filter(n => n >= 1 && n <= 200));
-    return (hasHeading && distinctNums.size >= 3) || distinctNums.size >= 14;
-  }
-
-  function sanitizeExtractedText(txt) {
-    return String(txt || "")
-      .replace(/\uFFFD+/g, " ")
-      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, " ")
-      .replace(/\s{2,}/g, " ")
-      .trim();
-  }
-
-  function detectYearFromText(txt, fallbackName = "") {
-    const combined = String(txt || "") + " " + String(fallbackName || "");
-    const m = combined.match(/\b(201[3-9]|202[0-6])\b/);
-    return m ? m[1] : "Deneme / Diğer";
-  }
-
-  function resolveYearForItem(selectedYear, extractedText = "", fallbackName = "") {
-    if (selectedYear && selectedYear !== "Otomatik") return selectedYear;
-    return detectYearFromText(extractedText, fallbackName);
-  }
-
-  function detectTopicFromText(txt) {
-    const raw = String(txt || "");
-    const s = " " + raw.toLowerCase() + " ";
-    if (isAnswerKeyPage(s)) return "Cevap Anahtarı";
-    const has = (...words) => words.some(w => s.includes(w));
-    if (has("grup", "halka", "cisim", "matris", "determinant", "lineer", "özdeğer", "özvektör", "modüler", "bölünebil", "denklik")) return "Cebir";
-    if (has("limit", "türev", "integral", "sürekl", "dizi", "seri", "yakınsak", "epsilon", "delta", "fonksiyon", "f(")) return "Analiz";
-    if (has("üçgen", "dörtgen", "çember", "açı", "alan", "hacim", "koordinat", "doğru", "parabol", "elips", "hiperbol", "uzayda", "dikdörtgen", "kare")) return "Geometri";
-    if (has("olasılık", "beklenen", "varyans", "standart sapma", "dağılım", "binom", "örneklem", "medyan", "ortalama", "bayes", "kombinasyon", "permütasyon")) return "Olasılık ve İstatistik";
-    if (has("sayı", "asal", "bölen", "ebob", "ekok", "taban", "kalan", "rasyonel", "tam sayı", "doğal sayı")) return "Sayılar ve Temel Kavramlar";
-    return "Diğer";
-  }
-
-  async function ocrTextFromImage(dataUrl) {
-    if (!window.Tesseract) return "";
-    try {
-      const res = await Tesseract.recognize(dataUrl, "tur+eng");
-      return res?.data?.text || "";
-    } catch (e) {
-      return "";
-    }
-  }
-
-  async function cropRectToDataUrl(sourceCanvas, rect) {
-    const tmp = document.createElement("canvas");
-    tmp.width = Math.max(1, Math.floor(rect.w));
-    tmp.height = Math.max(1, Math.floor(rect.h));
-    tmp.getContext("2d").drawImage(
-      sourceCanvas,
-      rect.x, rect.y, rect.w, rect.h,
-      0, 0, tmp.width, tmp.height
-    );
-    const rawUrl = tmp.toDataURL("image/jpeg", 0.72);
-    tmp.width = 0;
-    tmp.height = 0;
-    return await compressDataUrl(rawUrl, 900, 0.65);
-  }
-
-  async function resolveTopicForItem(selectedTopic, extractedText, imageDataUrl) {
-    if (selectedTopic !== "Otomatik") return selectedTopic;
-    let combined = extractedText || "";
-    if (!combined && imageDataUrl) {
-      combined = await ocrTextFromImage(imageDataUrl);
-    }
-    return detectTopicFromText(combined);
-  }
-
-  async function addCroppedQuestionToTopicPool() {
-    if (!state.pdfDoc || !state.cropRect) {
-      setStatus("cropStatus", "Önce bir alan seç.", true);
-      return;
-    }
-    const sourceCanvas = document.getElementById("pdfCanvas");
-    const imageDataUrl = await cropRectToDataUrl(sourceCanvas, state.cropRect);
-    if (!imageDataUrl) {
-      setStatus("cropStatus", "Kırpılan görsel üretilemedi; tekrar dene.", true);
-      return;
-    }
-    const selectedTopic = document.getElementById("cropTopicSelect").value;
-    const answer = document.getElementById("cropAnswerSelect").value;
-
-    if (selectedTopic === "Otomatik") {
-      setStatus("cropStatus", "Konu otomatik bulunuyor...");
-    }
-    const topic = await resolveTopicForItem(selectedTopic, "", imageDataUrl);
-
-    const selectedYear = document.getElementById("cropYearSelect").value;
-    const year = resolveYearForItem(selectedYear, "", state.pdfFileName);
-    state.questions.unshift({
-      id: "q_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      topic,
-      year,
-      answer,
-      text: "",
-      image: imageDataUrl,
-      source: `PDF Sayfa ${state.pdfPageNum} Kırpma`,
-      examType: state.examType,
-      weekExam: state.weekExam,
-      createdAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
-    });
-
-    saveState();
-    clearCropSelection();
-    renderPool();
-    updateOpticSummary();
-    setStatus("cropStatus", `Soru "${topic}" konusunun havuzuna eklendi.`);
-  }
-
-  async function addSelectedCropsToPool() {
-    if (!state.multiCrops.length) return;
-    const srcCanvas = document.getElementById("pdfCanvas");
-    const selectedTopic = document.getElementById("cropTopicSelect").value;
-    const answer = document.getElementById("cropAnswerSelect").value;
-    let added = 0;
-
-    for (const r of state.multiCrops) {
-      const img = await cropRectToDataUrl(srcCanvas, r);
-      if (!img) continue;
-      if (selectedTopic === "Otomatik") {
-        setStatus("cropStatus", `${added + 1}/${state.multiCrops.length} kutu için konu bulunuyor...`);
-      }
-      const topic = await resolveTopicForItem(selectedTopic, "", img);
-      const selectedYear = document.getElementById("cropYearSelect").value;
-      const year = resolveYearForItem(selectedYear, "", state.pdfFileName);
-      state.questions.unshift({
-        id: "q_" + Date.now() + "_" + added + "_" + Math.random().toString(36).slice(2, 6),
-        topic,
-        year,
-        answer,
-        text: "",
-        image: img,
-        source: `PDF Sayfa ${state.pdfPageNum} Çoklu Kırpma`,
-        examType: state.examType,
-        weekExam: state.weekExam,
-        createdAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
-      });
-      added++;
-    }
-
-    clearCropSelection();
-    saveState();
-    renderPool();
-    updateOpticSummary();
-    setStatus("cropStatus", `${added} soru konularına göre ayrılıp havuza eklendi.`);
-  }
-
-  async function extractPageText(page) {
-    try {
-      const content = await page.getTextContent();
-      return (content.items || []).map(it => it.str || "").join(" ").trim();
-    } catch (e) {
-      return "";
-    }
-  }
-
-  async function importSinglePdfPageObject(pageNum) {
-    const item = await buildPageItemObject(pageNum, "");
-    state.questions.unshift(item);
-    return { skipped: null };
-  }
-
-  async function importCurrentPdfPageToPool() {
-    if (!state.pdfDoc) return;
-    setPdfActionButtonsEnabled(false);
-    setStatus("cropStatus", `Sayfa ${state.pdfPageNum} doğrudan havuza aktarılıyor...`);
-    try {
-      await importSinglePdfPageObject(state.pdfPageNum);
-      saveState();
-      renderPool();
-      updateOpticSummary();
-      setStatus("cropStatus", `Sayfa ${state.pdfPageNum} doğrudan havuza eklendi.`);
-    } catch (err) {
-      setStatus("cropStatus", "Aktarım hatası: " + err.message, true);
-    } finally {
-      setPdfActionButtonsEnabled(true);
-    }
-  }
-
-  function extractAnswerPairsFromText(txt) {
-    const clean = String(txt || "");
-    const pairs = [];
-    const seen = new Set();
-    const regex = /\b(\d{1,3})\s*[.):\-]?\s*([ABCDE])\b/gi;
-    let match;
-    while ((match = regex.exec(clean)) !== null) {
-      const num = parseInt(match[1], 10);
-      const ans = match[2].toUpperCase();
-      if (num >= 1 && num <= 200 && !seen.has(num)) {
-        seen.add(num);
-        pairs.push({ num, ans });
-      }
-    }
-    pairs.sort((a, b) => a.num - b.num);
-    return pairs;
-  }
-
-  function registerAnswerKeyPairs(pairs, pageNum = null, batchTag = "") {
-    if (!Array.isArray(pairs) || !pairs.length) return 0;
-    let count = 0;
-    pairs.forEach(p => {
-      if (p && p.num >= 1 && p.num <= 200 && ["A", "B", "C", "D", "E"].includes(p.ans)) {
-        state.answerKeyMap[p.num] = p.ans;
-        count++;
-      }
-    });
-    if (pageNum !== null && count > 0) {
-      const exists = state.answerKeyPages.some(k => k.pageNum === pageNum && k.batchTag === batchTag);
-      if (!exists) {
-        state.answerKeyPages.push({
-          pageNum,
-          batchTag,
-          count,
-          pairs,
-          rawText: pairs.map(p => `${p.num}-${p.ans}`).join("  ")
-        });
-      }
-    }
-    return count;
-  }
-
-  function applyAnswerKeyToOptic() {
-    const entries = Object.entries(state.answerKeyMap || {});
-    if (!entries.length) {
-      setStatus("cropStatus", "Aktarılı cevap anahtarı bulunamadı; önce cevap anahtarı içeren PDF sayfasını aktar veya elle gir.", true);
-      return;
-    }
-    const sourceList = state.activeExamIds.length
-      ? state.activeExamIds.map(id => state.questions.find(q => q.id === id)).filter(Boolean)
-      : getFilteredQuestions();
-    const totalSlots = Math.min(Math.max(sourceList.length || getTargetQuestionCount(), 10), 50);
-
-    let applied = 0;
-    entries.forEach(([numStr, ans]) => {
-      const num = parseInt(numStr, 10);
-      if (num >= 1 && num <= totalSlots && ["A", "B", "C", "D", "E"].includes(ans)) {
-        state.answerKeyMap[num] = ans;
-        if (sourceList[num - 1]) {
-          sourceList[num - 1].answer = ans;
-        }
-        applied++;
-      }
-    });
-    saveState();
-    renderPool();
-    updateOpticSummary();
-    setStatus("cropStatus", `${applied} sorunun cevap anahtarı optiğe aktarıldı; kendi şıklarını seçip netini görebilirsin.`);
-  }
-
-  async function buildPageItemObject(pageNum, batchTag = "") {
-    const page = await state.pdfDoc.getPage(pageNum);
-    const rawPageText = await extractPageText(page);
-    const cleanPageText = sanitizeExtractedText(rawPageText);
-    const pageIsAnswerKey = isAnswerKeyPage(cleanPageText);
-
-    const selectedTopic = document.getElementById("cropTopicSelect").value;
-    if (pageIsAnswerKey && selectedTopic === "Otomatik") {
-      const parsedPairs = extractAnswerPairsFromText(cleanPageText);
-      registerAnswerKeyPairs(parsedPairs, pageNum, batchTag);
-      return {
-        id: "ak_" + Date.now() + "_" + pageNum + "_" + Math.random().toString(36).slice(2, 5),
-        topic: "Cevap Anahtarı",
-        isAnswerKeySource: true,
-        answer: "",
-        text: "",
-        answerKeySideBySide: parsedPairs.map(p => `${p.num}-${p.ans}`).join("  "),
-        image: "",
-        source: `Cevap Anahtarı Kaynağı • Sayfa ${pageNum}`,
-        pageNum,
-        batchTag,
-        examType: state.examType,
-        weekExam: state.weekExam,
-        createdAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
-      };
-    }
-
-    const viewport = page.getViewport({ scale: 0.9 });
-    const tmpCanvas = document.createElement("canvas");
-    tmpCanvas.width = Math.max(1, Math.floor(viewport.width));
-    tmpCanvas.height = Math.max(1, Math.floor(viewport.height));
-    const ctx = tmpCanvas.getContext("2d");
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, tmpCanvas.width, tmpCanvas.height);
-    await page.render({ canvasContext: ctx, viewport }).promise;
-
-    const rawUrl = tmpCanvas.toDataURL("image/jpeg", 0.65);
-    tmpCanvas.width = 0;
-    tmpCanvas.height = 0;
-    const imageDataUrl = await compressDataUrl(rawUrl, 820, 0.58);
-
-    const topic = selectedTopic !== "Otomatik"
-      ? selectedTopic
-      : (cleanPageText ? detectTopicFromText(cleanPageText) : "Diğer");
-
-    const selectedYear = document.getElementById("cropYearSelect").value;
-    const year = resolveYearForItem(selectedYear, cleanPageText, state.pdfFileName);
-    return {
-      id: "pdf_" + Date.now() + "_" + pageNum + "_" + Math.random().toString(36).slice(2, 5),
-      topic,
-      year,
-      answer: document.getElementById("cropAnswerSelect").value,
-      text: cleanPageText || "",
-      image: imageDataUrl,
-      source: `PDF Doğrudan • Sayfa ${pageNum}`,
-      pageNum,
-      batchTag,
-      examType: state.examType,
-      weekExam: state.weekExam,
-      createdAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
-    };
-  }
-
-  async function importEntirePdfToPool() {
-    if (!state.pdfDoc) return;
-    setPdfActionButtonsEnabled(false);
-    const total = state.pdfDoc.numPages;
-    const batchTag = "batch_" + Date.now();
-    const collected = [];
-    const failedPages = [];
-    try {
-      for (let p = 1; p <= total; p++) {
-        setStatus("cropStatus", `PDF havuza aktarılıyor: Sayfa ${p} / ${total}...`);
-        try {
-          const item = await buildPageItemObject(p, batchTag);
-          item.importOrder = p;
-          collected.push(item);
-        } catch (pageErr) {
-          failedPages.push(p);
-        }
-      }
-      collected.sort((a, b) => (a.pageNum || 0) - (b.pageNum || 0));
-      state.questions.push(...collected);
-      saveState();
-      renderPool();
-      updateOpticSummary();
-      if (failedPages.length) {
-        setStatus(
-          "cropStatus",
-          `${collected.length} / ${total} sayfa eklendi. Hata veren sayfalar: ${failedPages.join(", ")}.`,
-          true
-        );
-      } else {
-        setStatus("cropStatus", `Tamamlandı: ${collected.length} / ${total} sayfa 1 → ${total} sırasıyla eksiksiz eklendi.`);
-      }
-    } catch (err) {
-      setStatus("cropStatus", "Toplu aktarım hatası: " + err.message, true);
-    } finally {
-      setPdfActionButtonsEnabled(true);
-    }
-  }
-
-  async function addManualQuestion() {
-    const selectedTopic = document.getElementById("manualTopicSelect").value;
-    const answer = document.getElementById("manualAnswerSelect").value;
-    const text = document.getElementById("manualQuestionText").value.trim();
-    const fileInput = document.getElementById("manualImageInput");
-    const file = fileInput.files?.[0];
-
-    if (!text && !file) {
-      setStatus("cropStatus", "En azından bir soru metni veya görsel eklemelisin.", true);
-      return;
-    }
-
-    const pushItem = async (rawBase64) => {
-      const imageBase64 = rawBase64 ? await compressDataUrl(rawBase64, 900, 0.65) : "";
-      if (file && !imageBase64) {
-        setStatus("cropStatus", "Görsel işlenemedi; farklı bir görsel dene.", true);
-        return;
-      }
-      const topic = await resolveTopicForItem(selectedTopic, text, imageBase64);
-      const manualYear = document.getElementById("manualYearSelect")?.value || "2026";
-      state.questions.unshift({
-        id: "q_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        topic,
-        year: manualYear,
-        answer,
-        text,
-        image: imageBase64 || "",
-        source: "Manuel Ekleme",
-        examType: state.examType,
-        weekExam: state.weekExam,
-        createdAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
-      });
-      saveState();
-      renderPool();
-      updateOpticSummary();
-      document.getElementById("manualQuestionText").value = "";
-      fileInput.value = "";
-      setStatus("cropStatus", `Soru "${topic}" konusunun havuzuna eklendi.`);
-    };
-
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => pushItem(reader.result);
-      reader.readAsDataURL(file);
-    } else {
-      await pushItem("");
-    }
-  }
-
-  function sendToAiGenerator(questionId) {
-    const item = state.questions.find(q => q.id === questionId);
-    if (!item) return;
-    document.getElementById("aiTopicSelect").value = item.topic || "Analiz";
-    document.getElementById("aiSourceText").value = item.userText || item.text || `[Görsel soru - Konu: ${item.topic}]`;
-    document.getElementById("aiSourceText").scrollIntoView({ behavior: "smooth", block: "center" });
-    setStatus("aiStatus", "Kaynak soru aktarıldı; 'YZ Benzer Üret'e basabilirsin.");
-  }
-
-  function parseAiShortcutResponse(data) {
-    if (!data) return "";
-    if (typeof data === "string") return data.trim();
-    if (typeof data.pratikYol === "string" && data.pratikYol.trim()) return data.pratikYol.trim();
-    if (typeof data.shortcut === "string" && data.shortcut.trim()) return data.shortcut.trim();
-    if (typeof data.cozum === "string" && data.cozum.trim()) return data.cozum.trim();
-    if (typeof data.cevabi === "string" && data.cevabi.trim()) return data.cevabi.trim();
-    if (typeof data.text === "string" && data.text.trim()) return data.text.trim();
-    if (typeof data.soru === "string" && data.soru.trim()) return data.soru.trim();
-    if (Array.isArray(data.sorular) && data.sorular.length) {
-      const first = data.sorular[0];
-      if (typeof first === "string") return first.trim();
-      if (first && typeof first === "object") {
-        return String(first.pratikYol || first.cozum || first.soru || first.tamMetin || "").trim();
-      }
-    }
-    return "";
-  }
-
-  async function generateShortcutWithAi(questionId) {
-    const q = state.questions.find(item => item.id === questionId);
-    if (!q || state.shortcutBusyIds[questionId]) return;
-
-    const currentText = (q.userText || q.text || "").trim();
-    const hasImage = Boolean(q.image && q.image.startsWith("data:image/"));
-
-    if (!currentText && !hasImage) {
-      state.shortcutStatusMsgs[questionId] = "Bu soruda ne metin ne de görsel var.";
-      renderPool();
-      return;
-    }
-
-    state.shortcutBusyIds[questionId] = true;
-    state.openShortcutIds[questionId] = true;
-    state.shortcutStatusMsgs[questionId] = hasImage && currentText
-      ? "Görsel ve metin birlikte YZ'ye gönderiliyor (10 sn pratik yol hazırlanıyor)..."
-      : hasImage
-        ? "Soru görseli YZ'ye gönderiliyor (10 sn pratik yol hazırlanıyor)..."
-        : "Soru metni YZ'ye gönderiliyor (10 sn pratik yol hazırlanıyor)...";
-    renderPool();
-
-    const promptPayload = {
-      mod: "10_sn_pratik_yol",
-      gorev: "Bu matematik sorusunu sınavda 10 saniyede çözmenin en kısa pratik yolunu, kritik taktiği ve varsa şık eleme/kestirme adımlarını net, öz ve anlaşılır Türkçe ile yaz.",
-      soru: currentText || `[Görsel matematik sorusu - Konu: ${q.topic || "Genel"}]`,
-      gorsel: hasImage ? q.image : "",
-      image: hasImage ? q.image : "",
-      konu: q.topic || "Genel",
-      sinav: q.examType || state.examType,
-      cevap: q.answer || "",
-      adet: 1
-    };
-
-    try {
-      let response = await fetch("/api/benzer-soru", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(promptPayload)
-      });
-
-      if (response.status === 404) {
-        response = await fetch("/api/pratik-yol", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(promptPayload)
-        });
-      }
-
-      if (!response.ok) {
-        throw new Error(`Sunucu yanıtı: ${response.status}`);
-      }
-
-      const data = await response.json();
-      const generated = parseAiShortcutResponse(data);
-      if (!generated) {
-        throw new Error("YZ'den pratik yol metni dönmedi.");
-      }
-
-      q.shortcut = generated;
-      const inputEl = document.getElementById("shortcutInput_" + questionId);
-      if (inputEl) inputEl.value = generated;
-      saveState();
-      state.shortcutStatusMsgs[questionId] = "10 sn pratik yol kutuya geldi! İstersen düzenleyip Kaydet'e bas.";
-    } catch (err) {
-      state.shortcutStatusMsgs[questionId] = `Hata: ${err.message}`;
-    } finally {
-      state.shortcutBusyIds[questionId] = false;
-      renderPool();
-    }
-  }
-
-  async function generateSimilarQuestions() {
-    const topic = document.getElementById("aiTopicSelect").value;
-    const count = Math.min(10, Math.max(1, parseInt(document.getElementById("aiBatchCount").value, 10) || 1));
-    const sourceText = document.getElementById("aiSourceText").value.trim();
-
-    if (!sourceText) {
-      setStatus("aiStatus", "Önce örnek bir soru metni yazmalısın.", true);
-      return;
-    }
-
-    const btn = document.getElementById("aiGenerateBtn");
-    btn.disabled = true;
-    setStatus("aiStatus", `${count} adet benzer soru üretiliyor...`);
-
-    try {
-      const response = await fetch("/api/benzer-soru", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          soru: sourceText,
-          konu: topic,
-          adet: count,
-          sinav: state.examType
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error(`Sunucu yanıtı: ${response.status}`);
-      }
-
-      const data = await response.json();
-      const producedList = Array.isArray(data.sorular)
-        ? data.sorular
-        : data.soru
-          ? [data.soru]
-          : [];
-
-      if (!producedList.length) {
-        throw new Error("API'den beklenen soru formatı gelmedi.");
-      }
-
-      producedList.forEach((item, idx) => {
-        const isObj = typeof item === "object" && item !== null;
-        state.questions.unshift({
-          id: "ai_" + Date.now() + "_" + idx,
-          topic: (isObj && item.konu) || topic,
-          answer: (isObj && item.cevap) || "",
-          text: isObj ? (item.soru || item.tamMetin || JSON.stringify(item)) : String(item),
-          image: "",
-          source: "YZ Benzer Soru",
-          examType: state.examType,
-          weekExam: state.weekExam,
-          createdAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
-        });
-      });
-
-      saveState();
-      renderPool();
-      updateOpticSummary();
-      setStatus("aiStatus", `${producedList.length} soru "${topic}" konu havuzuna eklendi.`);
-    } catch (err) {
-      setStatus("aiStatus", `Üretim hatası: ${err.message}`, true);
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  function getFilteredQuestions() {
-    const selectedYear = document.getElementById("yearFilterSelect")?.value || "Tümü";
-    const selectedTopic = document.getElementById("topicFilterSelect")?.value || "Tümü";
-    const searchEl = document.getElementById("poolSearchInput");
-    const query = searchEl ? searchEl.value.toLowerCase().trim() : "";
-
-    let list = state.questions.slice();
-    if (selectedYear !== "Tümü") {
-      list = list.filter(q => (q.year || detectYearFromText((q.text || "") + " " + (q.source || ""))) === selectedYear);
-    }
-    if (selectedTopic !== "Tümü") {
-      list = list.filter(q => q.topic === selectedTopic);
-    }
-    if (query) {
-      list = list.filter(q =>
-        ((q.year || "") + " " + (q.userText || "") + " " + (q.text || "") + " " + (q.topic || "") + " " + (q.source || "") + " " + (q.examType || ""))
-          .toLowerCase()
-          .includes(query)
-      );
-    }
-    return list;
-  }
-
-  function updateQuestionMeta(id, field, value) {
-    const q = state.questions.find(item => item.id === id);
-    if (!q) return;
-    q[field] = value;
-    saveState();
-    renderPool();
-    updateOpticSummary();
-  }
-
-  function runCard10SecSolve(id) {
-    state.openShortcutIds[id] = true;
-    renderPool();
-    startQuick10SecSolve();
-    const q = state.questions.find(item => item.id === id);
-    if (q && !(q.shortcut && q.shortcut.trim()) && !state.shortcutBusyIds[id]) {
-      generateShortcutWithAi(id);
-    }
-  }
-
-  function toggleShortcutEditor(id) {
-    state.openShortcutIds[id] = !state.openShortcutIds[id];
-    renderPool();
-  }
-
-  function saveQuestionShortcut(id) {
-    const textarea = document.getElementById("shortcutInput_" + id);
-    const q = state.questions.find(item => item.id === id);
-    if (!q || !textarea) return;
-    q.shortcut = textarea.value.trim();
-    state.openShortcutIds[id] = false;
-    state.shortcutStatusMsgs[id] = "";
-    saveState();
-    renderPool();
-    setStatus("cropStatus", "Bu soru için 10 Sn Çöz pratik yolu kaydedildi.");
-  }
-
-  function renderQuestionCard(q, indexLabel) {
-    const inExam = state.activeExamIds.includes(q.id);
-    const hasShortcut = Boolean(q.shortcut && q.shortcut.trim());
-    const isEditingShortcut = Boolean(state.openShortcutIds[q.id]);
-    const isBusy = Boolean(state.shortcutBusyIds[q.id]);
-    const shortcutMsg = state.shortcutStatusMsgs[q.id] || "";
-
-    return `
-      <div class="q-card">
-        <div class="q-card-top">
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <strong>${escapeHtml(indexLabel)}</strong>
-            <span class="badge">${escapeHtml(q.year || detectYearFromText((q.text || "") + " " + (q.source || "")))}</span>
-            <span class="topic-tag">${escapeHtml(q.topic)}</span>
-            <span class="meta-tag">${escapeHtml(q.source || "Havuz")}</span>
-            ${q.answer ? `<span class="meta-tag">Cevap: ${escapeHtml(q.answer)}</span>` : ""}
-            ${hasShortcut ? `<span class="badge">10 Sn Çöz Hazır</span>` : ""}
-            ${inExam ? `<span class="badge">Denemede</span>` : ""}
+        const list = Array.isArray(parsed?.sorular) ? parsed.sorular : [];
+        if (!list.length) throw new Error("Beklenen soru listesi gelmedi.");
+
+        workStatus.textContent = `${list.length} adet benzer soru üretildi.`;
+        sonucAlan.innerHTML = list.map((item, i) => `
+          <div class="soru-kart">
+            <div><strong>Soru ${i + 1}:</strong></div>
+            <div style="white-space:pre-wrap; margin-top:6px;">${String(item.soru || "").replace(/</g, "&lt;")}</div>
+            <div class="cevap">Cevap: ${String(item.cevap || "").replace(/</g, "&lt;")}</div>
           </div>
-          <span class="meta-tag">${escapeHtml(q.createdAt || "")}</span>
-        </div>
-        ${q.image ? `<img class="q-img" src="${q.image}" alt="Soru görseli">` : ""}
-        ${(q.userText || q.text) ? `<div class="q-text">${escapeHtml(q.userText || q.text)}</div>` : ""}
-        ${q.topic === "Cevap Anahtarı" ? renderAnswerKeySideBySideBlock(q) : ""}
-        ${hasShortcut && !isEditingShortcut ? `
-          <div class="q-shortcut-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-              <strong style="font-size:12px; color:#38bdf8;">10 Sn Çöz (Pratik Yol)</strong>
-              <div style="display:flex; gap:4px;">
-                <button class="btn-purple" style="padding:2px 7px; font-size:11px;" onclick="generateShortcutWithAi('${q.id}')" ${isBusy ? "disabled" : ""}>${isBusy ? "Yazılıyor..." : "YZ ile Yenile"}</button>
-                <button class="btn-ghost" style="padding:2px 7px; font-size:11px;" onclick="toggleShortcutEditor('${q.id}')">Düzenle</button>
-              </div>
-            </div>
-            <div class="q-shortcut-text">${escapeHtml(q.shortcut)}</div>
-          </div>
-        ` : ""}
-        ${isEditingShortcut ? `
-          <div class="q-shortcut-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-              <strong style="font-size:12px; color:#38bdf8;">10 Sn Çöz — Sadece Bu Soru İçin Pratik Yol</strong>
-              <button class="btn-purple" style="padding:3px 9px; font-size:11px;" onclick="generateShortcutWithAi('${q.id}')" ${isBusy ? "disabled" : ""}>${isBusy ? "YZ Düşünüyor..." : "YZ ile Pratik Yol Getir ✨"}</button>
-            </div>
-            <textarea id="shortcutInput_${q.id}" class="q-shortcut-input" placeholder="YZ ile Pratik Yol Getir'e basabilir veya kısa taktiği buraya yazabilirsin...">${escapeHtml(q.shortcut || "")}</textarea>
-            ${shortcutMsg ? `<div class="shortcut-status">${escapeHtml(shortcutMsg)}</div>` : ""}
-            <div class="q-actions">
-              <button class="btn-success" onclick="saveQuestionShortcut('${q.id}')">Kaydet</button>
-              <button class="btn-ghost" onclick="toggleShortcutEditor('${q.id}')">Kapat</button>
-            </div>
-          </div>
-        ` : ""}
-        <div class="q-actions">
-          <button class="btn-warn" onclick="runCard10SecSolve('${q.id}')">10 Sn'de Çöz</button>
-          <button class="btn-purple" onclick="generateShortcutWithAi('${q.id}')" ${isBusy ? "disabled" : ""}>${isBusy ? "YZ Yazıyor..." : "YZ Pratik Yol"}</button>
-          <button class="btn-ghost" onclick="toggleShortcutEditor('${q.id}')">${hasShortcut ? "10 Sn Çöz Notu" : "+ 10 Sn Çöz Ekle"}</button>
-          <button class="btn-ghost" onclick="toggleExamItem('${q.id}')">${inExam ? "Denemeden Çıkar" : "Denemeye Al"}</button>
-          <button class="btn-ghost" onclick="sendToAiGenerator('${q.id}')">YZ Benzer Üret</button>
-          <button class="btn-danger" onclick="deleteQuestion('${q.id}')">Sil</button>
-        </div>
-        <div class="q-edit-row">
-          <span class="meta-tag">Yıl:</span>
-          <select onchange="updateQuestionMeta('${q.id}', 'year', this.value)">
-            ${YEARS.map(y => `<option value="${y}" ${(q.year || detectYearFromText((q.text || "") + " " + (q.source || ""))) === y ? "selected" : ""}>${y}</option>`).join("")}
-          </select>
-          <span class="meta-tag">Konu:</span>
-          <select onchange="updateQuestionMeta('${q.id}', 'topic', this.value)">
-            ${TOPICS.map(t => `<option value="${t}" ${q.topic === t ? "selected" : ""}>${t}</option>`).join("")}
-          </select>
-          <span class="meta-tag">Cevap:</span>
-          <select onchange="updateQuestionMeta('${q.id}', 'answer', this.value)">
-            ${ANSWERS.map(a => `<option value="${a}" ${q.answer === a ? "selected" : ""}>${a || "Belirsiz"}</option>`).join("")}
-          </select>
-        </div>
-      </div>
-    `;
-  }
-
-  function renderPool() {
-    const listEl = document.getElementById("poolList");
-    const filtered = getFilteredQuestions();
-    const groupMode = document.getElementById("poolGroupModeSelect")?.value || "grouped";
-
-    document.getElementById("poolStats").textContent =
-      `Havuz: ${filtered.length} gösterilen / ${state.questions.length} toplam`;
-
-    if (!filtered.length) {
-      listEl.innerHTML = `<div class="empty-hint">Bu kriterde soru bulunmuyor. PDF'ten kutu çizip ekleyebilir veya doğrudan PDF'i havuza aktarabilirsin.</div>`;
-      return;
-    }
-
-    if (groupMode === "flat") {
-      listEl.innerHTML = filtered.map((q, idx) => renderQuestionCard(q, `Soru ${idx + 1}`)).join("");
-      return;
-    }
-
-    const topicBuckets = new Map();
-    TOPICS.forEach(t => topicBuckets.set(t, []));
-    filtered.forEach(q => {
-      const bucketKey = TOPICS.includes(q.topic) ? q.topic : "Diğer";
-      topicBuckets.get(bucketKey).push(q);
-    });
-    for (const [, bucketItems] of topicBuckets.entries()) {
-      bucketItems.sort((a, b) => {
-        if (a.batchTag && b.batchTag && a.batchTag === b.batchTag && a.pageNum && b.pageNum) {
-          return a.pageNum - b.pageNum;
-        }
-        if (a.pageNum && b.pageNum && !a.batchTag && !b.batchTag) {
-          return a.pageNum - b.pageNum;
-        }
-        return 0;
-      });
-    }
-
-    let html = "";
-    for (const [topicName, items] of topicBuckets.entries()) {
-      if (!items.length) continue;
-      html += `
-        <div>
-          <div class="topic-group-header">
-            <span>${escapeHtml(topicName)}</span>
-            <span class="badge">${items.length} soru</span>
-          </div>
-          <div class="topic-group-items">
-            ${items.map((q, i) => renderQuestionCard(q, `${topicName} #${i + 1}`)).join("")}
-          </div>
-        </div>
-      `;
-    }
-    listEl.innerHTML = html;
-  }
-
-  function toggleExamItem(id) {
-    const idx = state.activeExamIds.indexOf(id);
-    if (idx >= 0) {
-      state.activeExamIds.splice(idx, 1);
-    } else {
-      state.activeExamIds.push(id);
-    }
-    renderPool();
-    updateExamHeader();
-  }
-
-  function buildExamFromPool() {
-    const filtered = getFilteredQuestions();
-    const target = getTargetQuestionCount();
-    if (!filtered.length) {
-      setStatus("cropStatus", "Deneme kurmak için seçili konuda soru bulunmuyor.", true);
-      return;
-    }
-    state.activeExamIds = filtered.slice(0, target).map(q => q.id);
-    renderPool();
-    updateExamHeader();
-    setStatus("cropStatus", `${state.activeExamIds.length} soru ile ${state.examType} (${state.weekExam}. Deneme) listesi hazırlandı.`);
-  }
-
-  function deleteQuestion(id) {
-    state.questions = state.questions.filter(q => q.id !== id);
-    state.activeExamIds = state.activeExamIds.filter(qId => qId !== id);
-    saveState();
-    renderPool();
-    updateExamHeader();
-  }
-
-  function renderOpticGrid(count) {
-    const grid = document.getElementById("opticGrid");
-    let html = "";
-    for (let i = 1; i <= count; i++) {
-      const savedVal = state.optics[i] || "";
-      const keyVal = state.answerKeyMap[i] || "";
-      html += `
-        <div class="optic-item" style="flex-direction:column; align-items:stretch; gap:4px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>${i}.</strong>
-            <span class="meta-tag" style="padding:1px 5px; font-size:10.5px;">Anahtar: ${keyVal || "-"}</span>
-          </div>
-          <select aria-label="${i}. soru senin cevabın" onchange="setOpticAnswer(${i}, this.value)">
-            ${ANSWERS.map(c => `<option value="${c}" ${savedVal === c ? "selected" : ""}>${c ? "Sen: " + c : "Sen: -"}</option>`).join("")}
-          </select>
-        </div>
-      `;
-    }
-    grid.innerHTML = html;
-    updateOpticSummary();
-  }
-
-  function setOpticAnswer(qNum, val) {
-    state.optics[qNum] = val;
-    saveState();
-    updateOpticSummary();
-  }
-
-  function clearOptics() {
-    state.optics = {};
-    saveState();
-    updateExamHeader();
-  }
-
-  function updateOpticSummary() {
-    const sourceList = state.activeExamIds.length
-      ? state.activeExamIds.map(id => state.questions.find(q => q.id === id)).filter(Boolean)
-      : getFilteredQuestions();
-
-    const totalSlots = Math.min(Math.max(sourceList.length || getTargetQuestionCount(), 10), 50);
-    let filled = 0;
-    let keyed = 0;
-    let correct = 0;
-    let wrong = 0;
-
-    for (let i = 1; i <= totalSlots; i++) {
-      const userAns = state.optics[i] || "";
-      if (userAns) filled++;
-      const q = sourceList[i - 1];
-      const keyAns = state.answerKeyMap[i] || (q && q.answer) || "";
-      if (keyAns) {
-        keyed++;
-        if (userAns) {
-          if (userAns === keyAns) correct++;
-          else wrong++;
-        }
+        `).join("");
+      } catch (err) {
+        workStatus.textContent = `Hata: ${err.message}`;
       }
-    }
-
-    document.getElementById("opticFilledCount").textContent = `İşaretlenen: ${filled}`;
-    document.getElementById("opticCorrectCount").textContent = `Cevap Anahtarlı Soru: ${keyed}`;
-    const net = keyed > 0 ? (correct - wrong / 4).toFixed(2) : "-";
-    document.getElementById("opticNetScore").textContent =
-      keyed > 0 ? `D: ${correct} / Y: ${wrong} / Net: ${net}` : "Doğru / Yanlış / Net: -";
-  }
-
-  function printBooklet(withAnswers) {
-    const sourceList = state.activeExamIds.length
-      ? state.activeExamIds.map(id => state.questions.find(q => q.id === id)).filter(Boolean)
-      : getFilteredQuestions();
-
-    const bookletEl = document.getElementById("printableBooklet");
-    const title = `${state.examType} — ${state.weekExam}. Deneme ${withAnswers ? "(Cevap Anahtarlı)" : "(Soru Kitapçığı)"}`;
-
-    bookletEl.innerHTML = `
-      <h2>${escapeHtml(title)}</h2>
-      <p>Toplam Soru: ${sourceList.length} • Tarih: ${new Date().toLocaleDateString("tr-TR")}</p>
-      <hr>
-      ${sourceList.map((q, i) => `
-        <div class="print-q">
-          <div><strong>Soru ${i + 1}</strong> <span>[${escapeHtml(q.topic)}]</span></div>
-          ${q.image ? `<img src="${q.image}" alt="Soru ${i + 1} görseli">` : ""}
-          ${q.text ? `<div style="white-space:pre-wrap; margin-top:4px;">${escapeHtml(q.text)}</div>` : ""}
-          ${withAnswers && q.answer ? `<div style="margin-top:6px;"><strong>Doğru Cevap:</strong> ${escapeHtml(q.answer)}</div>` : ""}
-          ${withAnswers && q.shortcut ? `<div style="margin-top:4px;"><strong>10 Sn Çöz (Pratik Yol):</strong> ${escapeHtml(q.shortcut)}</div>` : ""}
-        </div>
-      `).join("")}
-    `;
-
-    window.print();
-  }
-
-  function parseSideBySideTokens(rawStr) {
-    const str = String(rawStr || "").trim();
-    if (!str) return [];
-    const tokens = str.split(/[,\s;]+/).map(s => s.trim()).filter(Boolean);
-    return tokens.map((tok, idx) => {
-      const m = tok.match(/^(\d+)\s*[:=\-]?\s*([ABCDE])$/i);
-      if (m) return { label: `${m[1]}.`, val: m[2].toUpperCase() };
-      return { label: `${idx + 1}.`, val: tok.toUpperCase() };
     });
-  }
 
-  function saveAnswerKeySideBySide(id) {
-    const inp = document.getElementById("ansKeyInput_" + id);
-    const q = state.questions.find(item => item.id === id);
-    if (!q || !inp) return;
-    q.answerKeySideBySide = inp.value.trim();
-    const tokens = parseSideBySideTokens(q.answerKeySideBySide);
-    const pairs = tokens.map((t, idx) => ({
-      num: parseInt(String(t.label).replace(".", ""), 10) || (idx + 1),
-      ans: t.val
-    }));
-    registerAnswerKeyPairs(pairs, q.pageNum || null, q.batchTag || "");
-    saveState();
-    renderPool();
-    setStatus("cropStatus", "Cevap anahtarı kaydedildi; 'Cevapları Optiğe Aktar' ile optiğe işleyebilirsin.");
-  }
-
-  function renderAnswerKeySideBySideBlock(q) {
-    const raw = q.answerKeySideBySide || "";
-    const pills = parseSideBySideTokens(raw);
-    return `
-      <div class="ans-key-strip-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-          <strong style="font-size:12px; color:#4ade80;">Cevap Anahtarı Kaynağı (${pills.length} cevap)</strong>
-          <button class="btn-success" style="padding:4px 9px; font-size:11.5px;" onclick="applyAnswerKeyToOptic()">Cevapları Optiğe Aktar</button>
-        </div>
-        ${pills.length ? `
-          <div class="ans-key-grid">
-            ${pills.map(p => `<span class="ans-pill"><strong>${escapeHtml(p.label)}</strong> ${escapeHtml(p.val)}</span>`).join("")}
-          </div>
-        ` : `<div class="meta-tag" style="margin-top:6px;">Metinden cevap bulunamadı; aşağıya 1-A 2-B şeklinde girip kaydedebilirsin.</div>`}
-        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-          <input id="ansKeyInput_${q.id}" value="${escapeHtml(raw)}" placeholder="1-A 2-B 3-C 4-D 5-E..." style="flex:1; min-width:170px; font-size:12px;">
-          <button class="btn-ghost" style="padding:5px 10px; font-size:11.5px;" onclick="saveAnswerKeySideBySide('${q.id}')">Kaydet</button>
-        </div>
-      </div>
-    `;
-  }
-
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  loadState();
-  initPointerEvents();
-  resetTimer();
-  updateExamHeader();
-  renderPool();
-</script>
+    refreshKeyStatus();
+  </script>
 </body>
 </html>
