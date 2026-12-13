@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.1</title>
+<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.2</title>
 <script>
   window.MathJax = {
     tex: {
@@ -325,6 +325,46 @@
     background: #fff;
     display: block;
     margin: 6px 0;
+  }
+
+  .card-crop-stage {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    margin: 6px 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .card-crop-stage img {
+    max-width: 100%;
+    max-height: 360px;
+    display: block;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: #fff;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+
+  .card-crop-rect {
+    position: absolute;
+    border: 2px dashed #38bdf8;
+    background: rgba(56, 189, 248, 0.24);
+    pointer-events: none;
+    display: none;
+    z-index: 12;
+  }
+
+  .card-crop-panel {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid rgba(56, 189, 248, 0.45);
   }
 
   .q-text {
@@ -653,7 +693,7 @@
       <button class="color-dot" style="background:#38bdf8;" onclick="setDrawColor('#38bdf8', this)" title="Mavi"></button>
       <button class="color-dot" style="background:#22c55e;" onclick="setDrawColor('#22c55e', this)" title="Yeşil"></button>
       <button class="btn-ghost" onclick="clearPageDrawing()">Sayfa Çizimini Sil</button>
-      <span class="meta-tag">Parmağınla 1 veya birden fazla kutu çizip ekleyebilir ya da PDF'i doğrudan havuza aktarabilirsin.</span>
+      <span class="meta-tag">Fare veya parmağınla 1 ya da birden fazla kutu çizip ekleyebilir ya da PDF'i doğrudan havuza aktarabilirsin.</span>
     </div>
 
     <div class="pdf-stage-wrap">
@@ -663,7 +703,7 @@
       </div>
       <div class="empty-hint" id="pdfEmptyHint">
         <strong>PDF Seç</strong> butonuna basarak deneme veya soru bankası PDF'ini aç.
-        İster parmağınla soru etrafında kutu çizip <strong>Seçilenleri Havuza Ekle</strong> de, ister <strong>Bu Sayfayı Havuza Ekle / Tüm PDF'i Havuza Aktar</strong> ile doğrudan havuza gönder.
+        İster fare/parmağınla soru etrafında kutu çizip <strong>Seçilenleri Havuza Ekle</strong> de, ister <strong>Bu Sayfayı Havuza Ekle / Tüm PDF'i Havuza Aktar</strong> ile doğrudan havuza gönder.
       </div>
     </div>
 
@@ -858,6 +898,9 @@
     pageDrawings: {},
     openShortcutIds: {},
     solvingIds: {},
+    cardCropOpenIds: {},
+    cardCropRects: {},
+    cardSelectionMode: "all",
     answerKeyMap: {},
     answerKeyPages: [],
     questions: [],
@@ -866,6 +909,8 @@
     timerSeconds: 90 * 60,
     timerInterval: null
   };
+
+  let activeCardDrag = null;
 
   function cleanMarkdownForDisplay(raw) {
     return String(raw || "")
@@ -1195,8 +1240,9 @@
       try {
         const prompt = [
           `Sen ${state.examType} alanında uzman bir matematik eğitmenisin.`,
-          `Şu soruyu sınavda 10 saniyede çözmenin en kısa pratik yolunu, kritik kestirmeyi ve cevabını net, kısa ve maddeli Türkçe ile yaz. Başlık veya kalınlık için # veya ** kullanma; matematik ifadelerde $...$ kullan.`,
-          `Soru: ${aiSource || manualSource}`
+          "Metinde veya görselde birden fazla soru varsa SADECE TEK BİR SORUYU (ilk/ana soruyu) seç; diğer soruların çözümünü veya özetini ASLA yazma.",
+          `Seçtiğin tek soruyu sınavda 10 saniyede çözmenin en kısa pratik yolunu, kritik kestirmeyi ve doğru şıkkı net, kısa ve öz Türkçe ile yaz. Başlık veya kalınlık için # veya ** kullanma; matematik ifadelerde $...$ kullan.`,
+          `Kaynak:\n${aiSource || manualSource}`
         ].join("\n");
         const ans = await callGeminiAPI({ prompt });
         setStatus("cropStatus", cleanMarkdownForDisplay(ans) || "10 saniyelik çözüm hazır.");
@@ -1353,6 +1399,19 @@
     };
   }
 
+  function getCardStageLocalPos(e, stage) {
+    const b = stage.getBoundingClientRect();
+    const touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+    const cx = touch ? touch.clientX : e.clientX;
+    const cy = touch ? touch.clientY : e.clientY;
+    return {
+      x: Math.max(0, Math.min(b.width, cx - b.left)),
+      y: Math.max(0, Math.min(b.height, cy - b.top)),
+      w: b.width || 1,
+      h: b.height || 1
+    };
+  }
+
   function initPointerEvents() {
     const box = document.getElementById("pdfCanvasBox");
     const canvas = document.getElementById("pdfCanvas");
@@ -1385,6 +1444,20 @@
     };
 
     const handleMove = (e) => {
+      if (activeCardDrag) {
+        e.preventDefault();
+        const p = getCardStageLocalPos(e, activeCardDrag.stage);
+        const x1 = Math.min(activeCardDrag.startX, p.x);
+        const y1 = Math.min(activeCardDrag.startY, p.y);
+        const w = Math.abs(p.x - activeCardDrag.startX);
+        const h = Math.abs(p.y - activeCardDrag.startY);
+        activeCardDrag.rectEl.style.left = `${x1}px`;
+        activeCardDrag.rectEl.style.top = `${y1}px`;
+        activeCardDrag.rectEl.style.width = `${w}px`;
+        activeCardDrag.rectEl.style.height = `${h}px`;
+        return;
+      }
+
       if (!state.pdfDoc) return;
 
       if (state.drawMode && state.isDrawingInk && currentStroke) {
@@ -1425,6 +1498,32 @@
     };
 
     const handleUp = () => {
+      if (activeCardDrag) {
+        const drag = activeCardDrag;
+        activeCardDrag = null;
+        const b = drag.stage.getBoundingClientRect();
+        const wPx = parseFloat(drag.rectEl.style.width) || 0;
+        const hPx = parseFloat(drag.rectEl.style.height) || 0;
+        if (wPx > 8 && hPx > 8 && b.width > 0 && b.height > 0) {
+          const xPx = parseFloat(drag.rectEl.style.left) || 0;
+          const yPx = parseFloat(drag.rectEl.style.top) || 0;
+          state.cardCropRects[drag.qid] = {
+            x: Math.max(0, Math.min(1, xPx / b.width)),
+            y: Math.max(0, Math.min(1, yPx / b.height)),
+            w: Math.max(0.01, Math.min(1, wPx / b.width)),
+            h: Math.max(0.01, Math.min(1, hPx / b.height))
+          };
+          state.cardSelectionMode = "all";
+          const statusEl = document.getElementById("cardCropSelStatus_" + drag.qid);
+          if (statusEl) {
+            statusEl.textContent = "Seçim tamam (tümünü seç aktif). 'Seçili Alanı 10 Sn'de Çöz'e bas veya karta/havuza ekle.";
+          }
+        } else {
+          drag.rectEl.style.display = "none";
+          delete state.cardCropRects[drag.qid];
+        }
+      }
+
       if (state.isDrawingInk) {
         state.isDrawingInk = false;
         currentStroke = null;
@@ -1455,8 +1554,30 @@
       }
     };
 
+    const startCardDrag = (e) => {
+      const stage = e.target.closest ? e.target.closest(".card-crop-stage[data-qid]") : null;
+      if (!stage) return;
+      const qid = stage.getAttribute("data-qid");
+      const rectEl = stage.querySelector(".card-crop-rect");
+      if (!qid || !rectEl) return;
+      e.preventDefault();
+      const p = getCardStageLocalPos(e, stage);
+      activeCardDrag = { qid, stage, rectEl, startX: p.x, startY: p.y };
+      rectEl.style.display = "block";
+      rectEl.style.left = `${p.x}px`;
+      rectEl.style.top = `${p.y}px`;
+      rectEl.style.width = "0px";
+      rectEl.style.height = "0px";
+    };
+
+    document.addEventListener("pointerdown", startCardDrag, { passive: false });
+    document.addEventListener("mousedown", startCardDrag);
+    document.addEventListener("touchstart", startCardDrag, { passive: false });
+
     box.addEventListener("mousedown", handleDown);
-    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("pointermove", handleMove, { passive: false });
+    window.addEventListener("mousemove", handleMove, { passive: false });
+    window.addEventListener("pointerup", handleUp);
     window.addEventListener("mouseup", handleUp);
 
     box.addEventListener("touchstart", handleDown, { passive: false });
@@ -1542,6 +1663,127 @@
     tmp.width = 0;
     tmp.height = 0;
     return await compressDataUrl(rawUrl, 900, 0.65);
+  }
+
+  async function cropDataUrlByNormRect(imageDataUrl, normRect) {
+    return new Promise((resolve) => {
+      if (!imageDataUrl || !normRect) {
+        resolve("");
+        return;
+      }
+      const img = new Image();
+      img.onload = async () => {
+        try {
+          const nw = img.naturalWidth || img.width || 1;
+          const nh = img.naturalHeight || img.height || 1;
+          const sx = Math.max(0, Math.min(nw - 1, Math.floor(normRect.x * nw)));
+          const sy = Math.max(0, Math.min(nh - 1, Math.floor(normRect.y * nh)));
+          const sw = Math.max(1, Math.min(nw - sx, Math.floor(normRect.w * nw)));
+          const sh = Math.max(1, Math.min(nh - sy, Math.floor(normRect.h * nh)));
+          const c = document.createElement("canvas");
+          c.width = sw;
+          c.height = sh;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, sw, sh);
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+          const rawUrl = c.toDataURL("image/jpeg", 0.78);
+          c.width = 0;
+          c.height = 0;
+          resolve(await compressDataUrl(rawUrl, 900, 0.68));
+        } catch (_) {
+          resolve("");
+        }
+      };
+      img.onerror = () => resolve("");
+      img.src = imageDataUrl;
+    });
+  }
+
+  function toggleCardCropMode(id) {
+    const q = state.questions.find(item => item.id === id);
+    if (!q || !q.image) return;
+    if (state.cardCropOpenIds[id]) {
+      delete state.cardCropOpenIds[id];
+      delete state.cardCropRects[id];
+    } else {
+      state.cardCropOpenIds[id] = true;
+      state.cardSelectionMode = "all";
+    }
+    renderPool();
+  }
+
+  function clearCardCropSelection(id) {
+    delete state.cardCropRects[id];
+    renderPool();
+  }
+
+  async function applyCardCrop(id, mode) {
+    const q = state.questions.find(item => item.id === id);
+    const rect = state.cardCropRects[id];
+    if (!q || !q.image || !rect) {
+      setStatus("cropStatus", "Önce karttaki görsel üzerinde bir alan seç.", true);
+      return;
+    }
+    const croppedImg = await cropDataUrlByNormRect(q.image, rect);
+    if (!croppedImg) {
+      setStatus("cropStatus", "Kart içi kırpma oluşturulamadı.", true);
+      return;
+    }
+    if (mode === "replace") {
+      q.image = croppedImg;
+      q.source = (q.source || "Havuz") + " • Kırpıldı";
+      delete state.cardCropOpenIds[id];
+      delete state.cardCropRects[id];
+      saveState();
+      renderPool();
+      setStatus("cropStatus", "Kartın görseli seçilen alanla güncellendi.");
+    } else {
+      const newCard = {
+        id: "q_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        topic: q.topic || "Diğer",
+        year: q.year || "2026",
+        answer: "",
+        text: "",
+        image: croppedImg,
+        source: `Karttan Kırpma (${q.topic || "Havuz"})`,
+        examType: q.examType || state.examType,
+        weekExam: q.weekExam || state.weekExam,
+        createdAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
+      };
+      state.questions.unshift(newCard);
+      delete state.cardCropOpenIds[id];
+      delete state.cardCropRects[id];
+      saveState();
+      renderPool();
+      updateOpticSummary();
+      setStatus("cropStatus", "Seçilen alan yeni soru kartı olarak havuza eklendi.");
+    }
+  }
+
+  function syncCardCropRectVisuals() {
+    document.querySelectorAll(".card-crop-stage[data-qid]").forEach(stage => {
+      const qid = stage.getAttribute("data-qid");
+      const img = stage.querySelector("img");
+      const rectEl = stage.querySelector(".card-crop-rect");
+      const norm = state.cardCropRects[qid];
+      if (!img || !rectEl) return;
+      if (!norm) {
+        rectEl.style.display = "none";
+        return;
+      }
+      const applyRect = () => {
+        const b = stage.getBoundingClientRect();
+        if (!b.width || !b.height) return;
+        rectEl.style.display = "block";
+        rectEl.style.left = `${norm.x * b.width}px`;
+        rectEl.style.top = `${norm.y * b.height}px`;
+        rectEl.style.width = `${norm.w * b.width}px`;
+        rectEl.style.height = `${norm.h * b.height}px`;
+      };
+      if (img.complete) applyRect();
+      else img.addEventListener("load", applyRect, { once: true });
+    });
   }
 
   async function resolveTopicForItem(selectedTopic, extractedText, imageDataUrl) {
@@ -1916,11 +2158,12 @@
       const prompt = [
         `Sen ${state.examType} alanında uzman bir matematik soru yazarısın.`,
         `Konu: ${topic}`,
-        `Verilen sorunun mantığına, zorluğuna ve sınav tarzına uygun ${count} adet özgün soru üret.`,
+        "Kaynak metinde veya görselde birden fazla soru varsa SADECE TEK BİR SORUYU (ilk/ana soruyu) seç; diğer sorularla karıştırma veya birden fazla farklı kaynak soruyu birleştirme.",
+        `Seçtiğin tek sorunun mantığına, zorluğuna ve sınav tarzına uygun ${count} adet özgün benzer soru üret.`,
         "Başlık veya kalınlık için # veya ** kullanma; matematik ifadeleri temiz LaTeX ile yaz (örnek: $x^2$, $\\frac{a}{b}$, $\\int_0^1 f(x)\\,dx$).",
         "Sadece geçerli JSON döndür.",
         'Biçim: {"sorular":[{"soru":"Soru metni ve A-E şıkları","cevap":"A"}]}',
-        sourceText ? `Örnek soru metni:\n${sourceText}` : "Örnek soru görselde verilmiştir."
+        sourceText ? `Kaynak içerik:\n${sourceText}` : "Kaynak soru görselde verilmiştir."
       ].join("\n");
 
       const raw = await callGeminiAPI({ prompt, imageDataUrl: sourceImg, jsonMode: true });
@@ -1998,6 +2241,20 @@
     updateOpticSummary();
   }
 
+  function getActiveTextSelectionInCard(id) {
+    try {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) return "";
+      const cardEl = document.getElementById("qcard_" + id);
+      if (!cardEl) return "";
+      const range = sel.getRangeAt(0);
+      if (cardEl.contains(range.commonAncestorContainer)) {
+        return sel.toString().trim();
+      }
+    } catch (_) {}
+    return "";
+  }
+
   async function runCard10SecSolve(id, silentTimer = false) {
     const q = state.questions.find(item => item.id === id);
     if (!q) return;
@@ -2023,8 +2280,21 @@
       }, 1000);
     }
 
-    const qText = (q.userText || q.text || "").trim();
-    if (!qText && !q.image) {
+    const selectedText = getActiveTextSelectionInCard(id);
+    const croppedRect = state.cardCropRects[id] || null;
+    let targetImg = q.image || "";
+    let targetText = selectedText || (q.userText || q.text || "").trim();
+    const hasCustomSelection = Boolean(selectedText || croppedRect);
+
+    if (croppedRect && q.image) {
+      const subImg = await cropDataUrlByNormRect(q.image, croppedRect);
+      if (subImg) {
+        targetImg = subImg;
+        if (!selectedText) targetText = "";
+      }
+    }
+
+    if (!targetText && !targetImg) {
       state.openShortcutIds[id] = true;
       renderPool();
       setStatus("cropStatus", "Soru metni veya görseli yok; pratik yol notunu elle yazabilirsin.", true);
@@ -2033,19 +2303,24 @@
 
     state.solvingIds[id] = true;
     renderPool();
-    setStatus("cropStatus", "10 saniyelik pratik çözüm Gemini ile hazırlanıyor...");
+    setStatus("cropStatus", hasCustomSelection ? "Seçilen alandaki tüm sorular için pratik çözümler hazırlanıyor..." : "10 saniyelik pratik çözüm Gemini ile hazırlanıyor...");
 
     try {
+      const scopeRule = hasCustomSelection
+        ? "Kullanıcı bir alan veya metin seçti; seçili alan/metindeki TÜM SORULARI sırayla, kısa ve pratik şekilde çöz; her soru için kısa taktik ve doğru şıkkı yaz."
+        : "Metinde veya görselde birden fazla soru varsa SADECE TEK BİR SORUYU (ilk/ana soruyu) seç; sayfadaki diğer soruların çözümünü veya hızlı cevaplarını ASLA ekleme.";
+
       const prompt = [
         `Sen ${q.examType || state.examType} alanında uzman bir matematik eğitmenisin.`,
         `Konu: ${q.topic || "Genel"} • Yıl: ${q.year || ""}`,
-        q.answer ? `Bilinen Cevap: ${q.answer}` : "",
-        qText ? `Soru Metni:\n${qText}` : "Soru görselde verilmiştir.",
-        "Bu soruyu sınavda 10 saniyede çözmenin en kısa taktiğini, kritik kestirmeyi ve doğru şıkkı net, kısa ve öz Türkçe ile yaz.",
+        (!hasCustomSelection && q.answer) ? `Bilinen Cevap: ${q.answer}` : "",
+        scopeRule,
+        targetText ? `Kaynak:\n${targetText}` : "Kaynak soru görselde verilmiştir.",
+        "Sınavda 10 saniyede çözmenin en kısa taktiğini, kritik kestirmeyi ve doğru şıkkı net, kısa ve öz Türkçe ile yaz.",
         "Başlık veya kalınlık için # veya ** kullanma; matematik ifadeleri temiz LaTeX ile yaz (örnek: $x^2$, $\\frac{1}{2}$)."
       ].filter(Boolean).join("\n");
 
-      const solutionText = await callGeminiAPI({ prompt, imageDataUrl: q.image || "" });
+      const solutionText = await callGeminiAPI({ prompt, imageDataUrl: targetImg });
       q.shortcut = cleanMarkdownForDisplay(solutionText) || "Çözüm üretilemedi.";
       state.openShortcutIds[id] = false;
       saveState();
@@ -2112,9 +2387,11 @@
     const hasShortcut = Boolean(q.shortcut && q.shortcut.trim());
     const isEditingShortcut = Boolean(state.openShortcutIds[q.id]);
     const isSolving = Boolean(state.solvingIds[q.id]);
+    const isCardCropOpen = Boolean(state.cardCropOpenIds[q.id] && q.image);
+    const hasCardRect = Boolean(state.cardCropRects[q.id]);
 
     return `
-      <div class="q-card">
+      <div class="q-card" id="qcard_${q.id}">
         <div class="q-card-top">
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <strong>${escapeHtml(indexLabel)}</strong>
@@ -2127,7 +2404,27 @@
           </div>
           <span class="meta-tag">${escapeHtml(q.createdAt || "")}</span>
         </div>
-        ${q.image ? `<img class="q-img" src="${q.image}" alt="Soru görseli">` : ""}
+        ${isCardCropOpen ? `
+          <div class="card-crop-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+              <strong style="font-size:12px; color:#38bdf8;">Kart İçi Alan Seçimi — Seçim Yapınca Tümünü Seç Aktif (Fare / Parmak)</strong>
+            </div>
+            <div class="card-crop-stage" data-qid="${q.id}">
+              <img src="${q.image}" alt="Kırpılabilir soru görseli" draggable="false">
+              <div class="card-crop-rect"></div>
+            </div>
+            <div class="meta-tag" id="cardCropSelStatus_${q.id}" style="display:block; margin-top:4px;">
+              ${hasCardRect ? "Seçim tamam (tümünü seç aktif). 'Seçili Alanı 10 Sn'de Çöz'e bas veya karta/havuza ekle." : "Görsel üzerinde parmağınla veya fareyle sürükleyerek alanı seç; seçtiğin alandaki tüm sorular çözülür."}
+            </div>
+            <div class="q-actions">
+              <button class="btn-warn" ${isSolving ? "disabled" : ""} onclick="runCard10SecSolve('${q.id}')">Seçili Alanı 10 Sn'de Çöz</button>
+              <button class="btn-success" onclick="applyCardCrop('${q.id}', 'new')">Yeni Kart Ekle</button>
+              <button class="btn-primary" onclick="applyCardCrop('${q.id}', 'replace')">Kartı Güncelle</button>
+              <button class="btn-ghost" onclick="clearCardCropSelection('${q.id}')">Seçimi Sil</button>
+              <button class="btn-ghost" onclick="toggleCardCropMode('${q.id}')">Kapat</button>
+            </div>
+          </div>
+        ` : (q.image ? `<img class="q-img" src="${q.image}" alt="Soru görseli">` : "")}
         ${(q.userText || q.text) ? `<div class="q-text">${escapeHtml(q.userText || q.text)}</div>` : ""}
         ${q.topic === "Cevap Anahtarı" ? renderAnswerKeySideBySideBlock(q) : ""}
         ${hasShortcut && !isEditingShortcut ? `
@@ -2141,8 +2438,8 @@
         ` : ""}
         ${isEditingShortcut ? `
           <div class="q-shortcut-box">
-            <strong style="font-size:12px; color:#38bdf8;">10 Sn Çöz — Sadece Bu Soru İçin Pratik Yol</strong>
-            <textarea id="shortcutInput_${q.id}" class="q-shortcut-input" placeholder="Bu soruya özel kısa taktiği veya pratik çözümü yaz...">${escapeHtml(cleanMarkdownForDisplay(q.shortcut || ""))}</textarea>
+            <strong style="font-size:12px; color:#38bdf8;">10 Sn Çöz — Pratik Yol</strong>
+            <textarea id="shortcutInput_${q.id}" class="q-shortcut-input" placeholder="Bu soruya veya seçime özel kısa taktiği veya pratik çözümü yaz...">${escapeHtml(cleanMarkdownForDisplay(q.shortcut || ""))}</textarea>
             <div class="q-actions">
               <button class="btn-success" onclick="saveQuestionShortcut('${q.id}')">Kaydet</button>
               <button class="btn-ghost" onclick="toggleShortcutEditor('${q.id}')">Kapat</button>
@@ -2152,6 +2449,7 @@
         ${renderChildSimilarBlock(q.id)}
         <div class="q-actions">
           <button class="btn-warn" ${isSolving ? "disabled" : ""} onclick="runCard10SecSolve('${q.id}')">${isSolving ? "Çözülüyor..." : "10 Sn'de Çöz"}</button>
+          ${q.image ? `<button class="btn-ghost ${isCardCropOpen ? "active" : ""}" onclick="toggleCardCropMode('${q.id}')">${isCardCropOpen ? "Seçimi Kapat" : "Görsel Seç / Kırp"}</button>` : ""}
           <button class="btn-ghost" onclick="toggleShortcutEditor('${q.id}')">${hasShortcut ? "10 Sn Çöz Notu" : "+ 10 Sn Çöz Ekle"}</button>
           <button class="btn-ghost" onclick="toggleExamItem('${q.id}')">${inExam ? "Denemeden Çıkar" : "Denemeye Al"}</button>
           <button class="btn-ghost" onclick="sendToAiGenerator('${q.id}')">YZ Benzer Üret</button>
@@ -2190,6 +2488,7 @@
 
     if (groupMode === "flat") {
       listEl.innerHTML = filtered.map((q, idx) => renderQuestionCard(q, `Soru ${idx + 1}`)).join("");
+      syncCardCropRectVisuals();
       typesetMath(listEl);
       return;
     }
@@ -2228,6 +2527,7 @@
       `;
     }
     listEl.innerHTML = html;
+    syncCardCropRectVisuals();
     typesetMath(listEl);
   }
 
@@ -2258,6 +2558,8 @@
   function deleteQuestion(id) {
     state.questions = state.questions.filter(q => q.id !== id && q.parentQuestionId !== id);
     state.activeExamIds = state.activeExamIds.filter(qId => qId !== id);
+    delete state.cardCropOpenIds[id];
+    delete state.cardCropRects[id];
     saveState();
     renderPool();
     updateExamHeader();
