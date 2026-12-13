@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.5</title>
+<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.6</title>
 <script>
   window.MathJax = {
     tex: {
@@ -119,6 +119,28 @@
     background: var(--panel);
     border-bottom: 1px solid var(--border);
     align-items: center;
+  }
+
+  .custom-count-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 8px;
+  }
+
+  .custom-count-box input {
+    width: 72px;
+    padding: 4px 7px;
+    font-size: 12px;
+    background: var(--card);
+  }
+
+  .custom-count-box button {
+    padding: 4px 9px;
+    font-size: 12px;
   }
 
   .api-strip input {
@@ -653,11 +675,17 @@
   <button class="btn-ghost active" data-exam="ÖABT İlkmat" onclick="selectExamType('ÖABT İlkmat', this)">ÖABT İlkmat (50)</button>
   <button class="btn-ghost" data-exam="TYT Mat" onclick="selectExamType('TYT Mat', this)">TYT Mat (40)</button>
   <button class="btn-ghost" data-exam="AYT Mat" onclick="selectExamType('AYT Mat', this)">AYT Mat (40)</button>
-  <button class="btn-ghost" data-exam="MEB-AGS" onclick="selectExamType('MEB-AGS', this)">MEB-AGS (35)</button>
+  <button class="btn-ghost" data-exam="MEB-AGS" onclick="selectExamType('MEB-AGS', this)">MEB-AGS (80)</button>
   <button class="btn-ghost" data-exam="KPSS" onclick="selectExamType('KPSS', this)">KPSS (30)</button>
   <button class="btn-ghost" data-exam="ALES" onclick="selectExamType('ALES', this)">ALES (50)</button>
   <button class="btn-ghost" data-exam="DGS" onclick="selectExamType('DGS', this)">DGS (50)</button>
   <button class="btn-ghost" data-exam="LGS" onclick="selectExamType('LGS', this)">LGS (20)</button>
+
+  <span class="custom-count-box">
+    <span class="meta-tag" id="customCountLabel" style="padding:1px 6px;">ÖABT İlkmat Soru:</span>
+    <input type="number" id="examQuestionCountInput" min="1" max="300" value="50" aria-label="Seçili sınav soru sayısı" />
+    <button class="btn-success" type="button" onclick="saveCustomExamQuestionCount()">Kaydet</button>
+  </span>
 
   <span class="meta-tag">Haftalık 3 Deneme:</span>
   <button class="btn-ghost active" data-week="1" onclick="selectWeekExam(1, this)">1. Deneme</button>
@@ -874,7 +902,7 @@
     "ÖABT İlkmat": { count: 50, minutes: 90 },
     "TYT Mat": { count: 40, minutes: 60 },
     "AYT Mat": { count: 40, minutes: 75 },
-    "MEB-AGS": { count: 35, minutes: 60 },
+    "MEB-AGS": { count: 80, minutes: 110 },
     "KPSS": { count: 30, minutes: 45 },
     "ALES": { count: 50, minutes: 75 },
     "DGS": { count: 50, minutes: 75 },
@@ -1051,6 +1079,7 @@
 
   const state = {
     examType: "ÖABT İlkmat",
+    customExamCounts: {},
     weekExam: 1,
     miniTestCount: "default",
     pdfDoc: null,
@@ -1230,6 +1259,9 @@
         if (parsed.optics && typeof parsed.optics === "object") state.optics = parsed.optics;
         if (parsed.answerKeyMap && typeof parsed.answerKeyMap === "object") state.answerKeyMap = parsed.answerKeyMap;
         if (Array.isArray(parsed.answerKeyPages)) state.answerKeyPages = parsed.answerKeyPages;
+        if (parsed.customExamCounts && typeof parsed.customExamCounts === "object") {
+          state.customExamCounts = parsed.customExamCounts;
+        }
       }
     } catch (e) {
       console.warn("Kayıt okunamadı:", e);
@@ -1241,7 +1273,8 @@
       questions: state.questions,
       optics: state.optics,
       answerKeyMap: state.answerKeyMap,
-      answerKeyPages: state.answerKeyPages
+      answerKeyPages: state.answerKeyPages,
+      customExamCounts: state.customExamCounts
     });
     try {
       localStorage.setItem(STORAGE_KEY, buildPayload());
@@ -1311,14 +1344,52 @@
     });
   }
 
+  function getExamStandardCount(examName = state.examType) {
+    const customVal = parseInt(state.customExamCounts?.[examName], 10);
+    if (!isNaN(customVal) && customVal >= 1 && customVal <= 300) {
+      return customVal;
+    }
+    return EXAM_STANDARDS[examName]?.count || 40;
+  }
+
+  function syncExamTabLabels() {
+    document.querySelectorAll(".exam-tabs [data-exam]").forEach(btn => {
+      const examName = btn.getAttribute("data-exam");
+      if (examName) {
+        btn.textContent = `${examName} (${getExamStandardCount(examName)})`;
+      }
+    });
+    const lbl = document.getElementById("customCountLabel");
+    if (lbl) lbl.textContent = `${state.examType} Soru:`;
+    const inp = document.getElementById("examQuestionCountInput");
+    if (inp && document.activeElement !== inp) {
+      inp.value = String(getExamStandardCount(state.examType));
+    }
+  }
+
+  function saveCustomExamQuestionCount() {
+    const inp = document.getElementById("examQuestionCountInput");
+    const val = parseInt(inp?.value, 10);
+    if (isNaN(val) || val < 1 || val > 300) {
+      setStatus("cropStatus", "Soru sayısı 1 ile 300 arasında olmalı.", true);
+      return;
+    }
+    state.customExamCounts[state.examType] = val;
+    saveState();
+    syncExamTabLabels();
+    updateExamHeader();
+    setStatus("cropStatus", `${state.examType} soru sayısı ${val} olarak kaydedildi.`);
+  }
+
   function getTargetQuestionCount() {
     if (state.miniTestCount !== "default") {
       return parseInt(state.miniTestCount, 10);
     }
-    return EXAM_STANDARDS[state.examType]?.count || 40;
+    return getExamStandardCount(state.examType);
   }
 
   function updateExamHeader() {
+    syncExamTabLabels();
     const target = getTargetQuestionCount();
     const examLabel = state.miniTestCount !== "default"
       ? `${state.examType} • ${state.weekExam}. Deneme (Mini Test: ${target})`
