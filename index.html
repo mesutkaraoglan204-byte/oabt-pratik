@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.2</title>
+<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.3</title>
 <script>
   window.MathJax = {
     tex: {
@@ -898,6 +898,7 @@
     pageDrawings: {},
     openShortcutIds: {},
     solvingIds: {},
+    generatingSimilarIds: {},
     cardCropOpenIds: {},
     cardCropRects: {},
     cardSelectionMode: "all",
@@ -1516,7 +1517,7 @@
           state.cardSelectionMode = "all";
           const statusEl = document.getElementById("cardCropSelStatus_" + drag.qid);
           if (statusEl) {
-            statusEl.textContent = "Seçim tamam (tümünü seç aktif). 'Seçili Alanı 10 Sn'de Çöz'e bas veya karta/havuza ekle.";
+            statusEl.textContent = "Seçim tamam (tümünü seç aktif). 'Seçili Alanı 10 Sn'de Çöz' veya 'Seçili Alanı YZ Benzer Üret'e bas.";
           }
         } else {
           drag.rectEl.style.display = "none";
@@ -1718,46 +1719,86 @@
     renderPool();
   }
 
-  async function applyCardCrop(id, mode) {
+  async function generateSimilarFromSelectedArea(id) {
     const q = state.questions.find(item => item.id === id);
-    const rect = state.cardCropRects[id];
-    if (!q || !q.image || !rect) {
-      setStatus("cropStatus", "Önce karttaki görsel üzerinde bir alan seç.", true);
+    if (!q) return;
+
+    const selectedText = getActiveTextSelectionInCard(id);
+    const croppedRect = state.cardCropRects[id] || null;
+    let targetImg = q.image || "";
+    let targetText = selectedText || (q.userText || q.text || "").trim();
+
+    if (croppedRect && q.image) {
+      const subImg = await cropDataUrlByNormRect(q.image, croppedRect);
+      if (subImg) {
+        targetImg = subImg;
+        if (!selectedText) targetText = "";
+      }
+    }
+
+    if (!targetText && !targetImg) {
+      setStatus("cropStatus", "Benzer soru üretmek için soru metni veya görsel gerekli.", true);
       return;
     }
-    const croppedImg = await cropDataUrlByNormRect(q.image, rect);
-    if (!croppedImg) {
-      setStatus("cropStatus", "Kart içi kırpma oluşturulamadı.", true);
-      return;
-    }
-    if (mode === "replace") {
-      q.image = croppedImg;
-      q.source = (q.source || "Havuz") + " • Kırpıldı";
-      delete state.cardCropOpenIds[id];
-      delete state.cardCropRects[id];
+
+    const topic = q.topic && TOPICS.includes(q.topic) && q.topic !== "Cevap Anahtarı" ? q.topic : "Analiz";
+    const count = Math.min(10, Math.max(1, parseInt(document.getElementById("aiBatchCount")?.value, 10) || 1));
+
+    state.generatingSimilarIds[id] = true;
+    renderPool();
+    setStatus("cropStatus", `Seçili alandaki soru(lar) için ${count} benzer soru üretilip havuza ekleniyor...`);
+
+    try {
+      const prompt = [
+        `Sen ${q.examType || state.examType} alanında uzman bir matematik soru yazarısın.`,
+        `Konu: ${topic}`,
+        `Kullanıcının seçtiği alandaki soru(lar)a uygun ${count} adet özgün benzer soru üret (seçili alanda birden fazla soru varsa sırayla benzerlerini üret).`,
+        "Başlık veya kalınlık için # veya ** kullanma; matematik ifadeleri temiz LaTeX ile yaz (örnek: $x^2$, $\\frac{a}{b}$).",
+        "Sadece geçerli JSON döndür.",
+        'Biçim: {"sorular":[{"soru":"Soru metni ve A-E şıkları","cevap":"A"}]}',
+        targetText ? `Kaynak içerik:\n${targetText}` : "Kaynak soru görselde verilmiştir."
+      ].join("\n");
+
+      const raw = await callGeminiAPI({ prompt, imageDataUrl: targetImg, jsonMode: true });
+      const parsed = parseJsonLoose(raw);
+      const producedList = Array.isArray(parsed?.sorular)
+        ? parsed.sorular
+        : parsed?.soru
+          ? [parsed.soru]
+          : [];
+
+      if (!producedList.length) {
+        throw new Error("API'den beklenen soru listesi gelmedi.");
+      }
+
+      const yearVal = q.year || "2026";
+      producedList.forEach((item, idx) => {
+        const isObj = typeof item === "object" && item !== null;
+        const rawAns = isObj && item.cevap ? String(item.cevap).trim().replace(/^Cevap:\s*/i, "") : "";
+        const rawQuestionText = isObj ? (item.soru || item.tamMetin || JSON.stringify(item)) : String(item);
+        state.questions.unshift({
+          id: "ai_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 5),
+          parentQuestionId: q.id,
+          topic: (isObj && TOPICS.includes(item.konu) && item.konu) || topic,
+          year: yearVal,
+          answer: ["A", "B", "C", "D", "E"].includes(rawAns.toUpperCase()) ? rawAns.toUpperCase() : "",
+          text: cleanMarkdownForDisplay(rawQuestionText),
+          image: "",
+          source: "Seçili Alandan YZ Benzer Soru",
+          examType: q.examType || state.examType,
+          weekExam: q.weekExam || state.weekExam,
+          createdAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
+        });
+      });
+
       saveState();
-      renderPool();
-      setStatus("cropStatus", "Kartın görseli seçilen alanla güncellendi.");
-    } else {
-      const newCard = {
-        id: "q_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        topic: q.topic || "Diğer",
-        year: q.year || "2026",
-        answer: "",
-        text: "",
-        image: croppedImg,
-        source: `Karttan Kırpma (${q.topic || "Havuz"})`,
-        examType: q.examType || state.examType,
-        weekExam: q.weekExam || state.weekExam,
-        createdAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
-      };
-      state.questions.unshift(newCard);
-      delete state.cardCropOpenIds[id];
-      delete state.cardCropRects[id];
-      saveState();
-      renderPool();
       updateOpticSummary();
-      setStatus("cropStatus", "Seçilen alan yeni soru kartı olarak havuza eklendi.");
+      setStatus("cropStatus", `${producedList.length} benzer soru üretilip havuza eklendi.`);
+    } catch (err) {
+      setStatus("cropStatus", `Benzer soru üretim hatası: ${err.message}`, true);
+    } finally {
+      delete state.generatingSimilarIds[id];
+      renderPool();
     }
   }
 
@@ -2387,6 +2428,7 @@
     const hasShortcut = Boolean(q.shortcut && q.shortcut.trim());
     const isEditingShortcut = Boolean(state.openShortcutIds[q.id]);
     const isSolving = Boolean(state.solvingIds[q.id]);
+    const isGeneratingSimilar = Boolean(state.generatingSimilarIds[q.id]);
     const isCardCropOpen = Boolean(state.cardCropOpenIds[q.id] && q.image);
     const hasCardRect = Boolean(state.cardCropRects[q.id]);
 
@@ -2407,19 +2449,18 @@
         ${isCardCropOpen ? `
           <div class="card-crop-panel">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
-              <strong style="font-size:12px; color:#38bdf8;">Kart İçi Alan Seçimi — Seçim Yapınca Tümünü Seç Aktif (Fare / Parmak)</strong>
+              <strong style="font-size:12px; color:#38bdf8;">Alan Seçimi — Seçim Yapınca Tümünü Seç Aktif (Fare / Parmak)</strong>
             </div>
             <div class="card-crop-stage" data-qid="${q.id}">
-              <img src="${q.image}" alt="Kırpılabilir soru görseli" draggable="false">
+              <img src="${q.image}" alt="Seçilebilir soru görseli" draggable="false">
               <div class="card-crop-rect"></div>
             </div>
             <div class="meta-tag" id="cardCropSelStatus_${q.id}" style="display:block; margin-top:4px;">
-              ${hasCardRect ? "Seçim tamam (tümünü seç aktif). 'Seçili Alanı 10 Sn'de Çöz'e bas veya karta/havuza ekle." : "Görsel üzerinde parmağınla veya fareyle sürükleyerek alanı seç; seçtiğin alandaki tüm sorular çözülür."}
+              ${hasCardRect ? "Seçim tamam (tümünü seç aktif). 'Seçili Alanı 10 Sn'de Çöz' veya 'Seçili Alanı YZ Benzer Üret'e bas." : "Görsel üzerinde parmağınla veya fareyle sürükleyerek 1 ya da birkaç soruyu seç."}
             </div>
             <div class="q-actions">
-              <button class="btn-warn" ${isSolving ? "disabled" : ""} onclick="runCard10SecSolve('${q.id}')">Seçili Alanı 10 Sn'de Çöz</button>
-              <button class="btn-success" onclick="applyCardCrop('${q.id}', 'new')">Yeni Kart Ekle</button>
-              <button class="btn-primary" onclick="applyCardCrop('${q.id}', 'replace')">Kartı Güncelle</button>
+              <button class="btn-warn" ${isSolving ? "disabled" : ""} onclick="runCard10SecSolve('${q.id}')">${isSolving ? "Çözülüyor..." : "Seçili Alanı 10 Sn'de Çöz"}</button>
+              <button class="btn-purple" ${isGeneratingSimilar ? "disabled" : ""} onclick="generateSimilarFromSelectedArea('${q.id}')">${isGeneratingSimilar ? "Üretiliyor..." : "Seçili Alanı YZ Benzer Üret"}</button>
               <button class="btn-ghost" onclick="clearCardCropSelection('${q.id}')">Seçimi Sil</button>
               <button class="btn-ghost" onclick="toggleCardCropMode('${q.id}')">Kapat</button>
             </div>
@@ -2449,7 +2490,7 @@
         ${renderChildSimilarBlock(q.id)}
         <div class="q-actions">
           <button class="btn-warn" ${isSolving ? "disabled" : ""} onclick="runCard10SecSolve('${q.id}')">${isSolving ? "Çözülüyor..." : "10 Sn'de Çöz"}</button>
-          ${q.image ? `<button class="btn-ghost ${isCardCropOpen ? "active" : ""}" onclick="toggleCardCropMode('${q.id}')">${isCardCropOpen ? "Seçimi Kapat" : "Görsel Seç / Kırp"}</button>` : ""}
+          ${q.image ? `<button class="btn-ghost ${isCardCropOpen ? "active" : ""}" onclick="toggleCardCropMode('${q.id}')">${isCardCropOpen ? "Seçimi Kapat" : "Alan Seç"}</button>` : ""}
           <button class="btn-ghost" onclick="toggleShortcutEditor('${q.id}')">${hasShortcut ? "10 Sn Çöz Notu" : "+ 10 Sn Çöz Ekle"}</button>
           <button class="btn-ghost" onclick="toggleExamItem('${q.id}')">${inExam ? "Denemeden Çıkar" : "Denemeye Al"}</button>
           <button class="btn-ghost" onclick="sendToAiGenerator('${q.id}')">YZ Benzer Üret</button>
