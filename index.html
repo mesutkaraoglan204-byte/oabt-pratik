@@ -565,6 +565,16 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+    .print-topic-header {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin: 18px 0 10px 0;
+      padding: 6px 10px;
+      border-left: 4px solid #6b21a8;
+      background: #f3f4f6;
+      font-size: 15px;
+      font-weight: 700;
+    }
     .print-q {
       break-inside: avoid;
       page-break-inside: avoid;
@@ -2545,6 +2555,27 @@
     `;
   }
 
+  function buildGroupedBuckets(list) {
+    const topicBuckets = new Map();
+    TOPICS.forEach(t => topicBuckets.set(t, []));
+    list.forEach(q => {
+      const bucketKey = TOPICS.includes(q.topic) ? q.topic : "Diğer";
+      topicBuckets.get(bucketKey).push(q);
+    });
+    for (const [, bucketItems] of topicBuckets.entries()) {
+      bucketItems.sort((a, b) => {
+        if (a.batchTag && b.batchTag && a.batchTag === b.batchTag && a.pageNum && b.pageNum) {
+          return a.pageNum - b.pageNum;
+        }
+        if (a.pageNum && b.pageNum && !a.batchTag && !b.batchTag) {
+          return a.pageNum - b.pageNum;
+        }
+        return 0;
+      });
+    }
+    return topicBuckets;
+  }
+
   function renderPool() {
     const listEl = document.getElementById("poolList");
     const filtered = getFilteredQuestions();
@@ -2565,24 +2596,7 @@
       return;
     }
 
-    const topicBuckets = new Map();
-    TOPICS.forEach(t => topicBuckets.set(t, []));
-    filtered.forEach(q => {
-      const bucketKey = TOPICS.includes(q.topic) ? q.topic : "Diğer";
-      topicBuckets.get(bucketKey).push(q);
-    });
-    for (const [, bucketItems] of topicBuckets.entries()) {
-      bucketItems.sort((a, b) => {
-        if (a.batchTag && b.batchTag && a.batchTag === b.batchTag && a.pageNum && b.pageNum) {
-          return a.pageNum - b.pageNum;
-        }
-        if (a.pageNum && b.pageNum && !a.batchTag && !b.batchTag) {
-          return a.pageNum - b.pageNum;
-        }
-        return 0;
-      });
-    }
-
+    const topicBuckets = buildGroupedBuckets(filtered);
     let html = "";
     for (const [topicName, items] of topicBuckets.entries()) {
       if (!items.length) continue;
@@ -2703,35 +2717,53 @@
       keyed > 0 ? `D: ${correct} / Y: ${wrong} / Net: ${net}` : "Doğru / Yanlış / Net: -";
   }
 
+  function renderSinglePrintQuestion(q, labelText, withAnswers) {
+    const cleanQText = cleanPageArtifacts(q.userText || q.text || "");
+    const cleanShortcut = cleanMarkdownForDisplay(q.shortcut || "");
+    const qYear = q.year || detectYearFromText((q.text || "") + " " + (q.source || ""));
+    return `
+      <div class="print-q">
+        <div><strong>${escapeHtml(labelText)}</strong> <span>[${escapeHtml(q.topic)} • ${escapeHtml(qYear)}]</span></div>
+        ${q.image ? `<img src="${q.image}" alt="${escapeHtml(labelText)} görseli">` : ""}
+        ${cleanQText ? `<div style="white-space:pre-wrap; margin-top:6px;">${escapeHtml(cleanQText)}</div>` : ""}
+        ${withAnswers && q.answer ? `<div style="margin-top:6px;"><strong>Doğru Cevap:</strong> ${escapeHtml(q.answer)}</div>` : ""}
+        ${withAnswers && cleanShortcut ? `
+          <div class="print-shortcut-box">
+            <strong>10 Sn Pratik Çözüm:</strong>
+            <div style="white-space:pre-wrap; margin-top:4px;">${escapeHtml(cleanShortcut)}</div>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
   function renderBookletHtml(sourceList, withAnswers) {
     const bookletEl = document.getElementById("printableBooklet");
     const yearTag = document.getElementById("yearFilterSelect")?.value;
     const yearSuffix = yearTag && yearTag !== "Tümü" ? ` • ${yearTag}` : "";
-    const title = `${state.examType} — ${state.weekExam}. Deneme${yearSuffix} ${withAnswers ? "(10 Sn Pratik Çözümlü PDF)" : "(Soru Kitapçığı)"}`;
+    const groupMode = document.getElementById("poolGroupModeSelect")?.value || "grouped";
+    const modeLabel = groupMode === "grouped" ? "Konu Konu Ayrılmış" : "Tek Liste";
+    const title = `${state.examType} — ${state.weekExam}. Deneme${yearSuffix} • ${modeLabel} ${withAnswers ? "(10 Sn Pratik Çözümlü PDF)" : "(Soru Kitapçığı)"}`;
+
+    let bodyHtml = "";
+    if (groupMode === "grouped") {
+      const topicBuckets = buildGroupedBuckets(sourceList);
+      for (const [topicName, items] of topicBuckets.entries()) {
+        if (!items.length) continue;
+        bodyHtml += `
+          <div class="print-topic-header">${escapeHtml(topicName)} (${items.length} soru)</div>
+          ${items.map((q, idx) => renderSinglePrintQuestion(q, `${topicName} #${idx + 1}`, withAnswers)).join("")}
+        `;
+      }
+    } else {
+      bodyHtml = sourceList.map((q, i) => renderSinglePrintQuestion(q, `Soru ${i + 1}`, withAnswers)).join("");
+    }
 
     bookletEl.innerHTML = `
       <h2 style="margin:0 0 6px 0;">${escapeHtml(title)}</h2>
-      <p style="margin:0 0 12px 0; font-size:13px;">Toplam Soru: ${sourceList.length} • Tarih: ${new Date().toLocaleDateString("tr-TR")}</p>
+      <p style="margin:0 0 12px 0; font-size:13px;">Toplam Soru: ${sourceList.length} • Görünüm: ${escapeHtml(modeLabel)} • Tarih: ${new Date().toLocaleDateString("tr-TR")}</p>
       <hr style="margin-bottom:14px;">
-      ${sourceList.map((q, i) => {
-        const cleanQText = cleanPageArtifacts(q.userText || q.text || "");
-        const cleanShortcut = cleanMarkdownForDisplay(q.shortcut || "");
-        const qYear = q.year || detectYearFromText((q.text || "") + " " + (q.source || ""));
-        return `
-          <div class="print-q">
-            <div><strong>Soru ${i + 1}</strong> <span>[${escapeHtml(q.topic)} • ${escapeHtml(qYear)}]</span></div>
-            ${q.image ? `<img src="${q.image}" alt="Soru ${i + 1} görseli">` : ""}
-            ${cleanQText ? `<div style="white-space:pre-wrap; margin-top:6px;">${escapeHtml(cleanQText)}</div>` : ""}
-            ${withAnswers && q.answer ? `<div style="margin-top:6px;"><strong>Doğru Cevap:</strong> ${escapeHtml(q.answer)}</div>` : ""}
-            ${withAnswers && cleanShortcut ? `
-              <div class="print-shortcut-box">
-                <strong>10 Sn Pratik Çözüm:</strong>
-                <div style="white-space:pre-wrap; margin-top:4px;">${escapeHtml(cleanShortcut)}</div>
-              </div>
-            ` : ""}
-          </div>
-        `;
-      }).join("")}
+      ${bodyHtml}
     `;
   }
 
