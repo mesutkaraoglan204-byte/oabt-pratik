@@ -119,12 +119,35 @@
     const workStatus = document.getElementById("workStatus");
     const sonucAlan = document.getElementById("sonucAlan");
 
+    function readSavedKey() {
+      try {
+        return (localStorage.getItem(STORAGE_KEY) || "").trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function writeSavedKey(val) {
+      try {
+        localStorage.setItem(STORAGE_KEY, val);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function removeSavedKey() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+    }
+
     function getApiKey() {
-      return (localStorage.getItem(STORAGE_KEY) || apiKeyInput.value || "").trim();
+      return readSavedKey() || apiKeyInput.value.trim();
     }
 
     function refreshKeyStatus() {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = readSavedKey();
       if (saved) {
         apiKeyInput.value = saved;
         keyStatus.textContent = "Anahtar bu tarayıcıda kayıtlı (sayfa kaynağında görünmez).";
@@ -139,12 +162,16 @@
         keyStatus.textContent = "Önce geçerli bir API anahtarı gir.";
         return;
       }
-      localStorage.setItem(STORAGE_KEY, val);
+      const ok = writeSavedKey(val);
+      if (!ok) {
+        keyStatus.textContent = "Tarayıcı depolama engelli (gizli mod veya çerez/veri kısıtı olabilir).";
+        return;
+      }
       refreshKeyStatus();
     });
 
     document.getElementById("clearKeyBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
+      removeSavedKey();
       apiKeyInput.value = "";
       refreshKeyStatus();
     });
@@ -276,6 +303,7 @@
       }
     });
 
+    window.addEventListener("DOMContentLoaded", refreshKeyStatus);
     refreshKeyStatus();
   </script>
 </body>
