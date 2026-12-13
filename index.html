@@ -364,24 +364,47 @@
 
   .q-shortcut-box {
     margin-top: 8px;
-    padding: 8px;
+    padding: 8px 10px;
     border-radius: 8px;
     background: var(--card);
-    border: 1px dashed rgba(56, 189, 248, 0.45);
+    border: 1px dashed rgba(56, 189, 248, 0.5);
   }
 
   .q-shortcut-text {
-    font-size: 12px;
+    font-size: 12.5px;
     color: #e0f2fe;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
     margin-top: 6px;
   }
 
   .q-shortcut-input {
     width: 100%;
-    min-height: 58px;
+    min-height: 62px;
     margin-top: 6px;
     font-size: 12px;
+  }
+
+  .child-similar-box {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(168, 85, 247, 0.08);
+    border: 1px solid rgba(168, 85, 247, 0.35);
+  }
+
+  .child-similar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .child-similar-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
   }
 
   .ans-key-strip-box {
@@ -844,6 +867,15 @@
     timerInterval: null
   };
 
+  function cleanMarkdownForDisplay(raw) {
+    return String(raw || "")
+      .replace(/^\s*#{1,6}\s*/gm, "")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/^\s*[-*]{3,}\s*$/gm, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
   function getGeminiKey() {
     try {
       const saved = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
@@ -1163,11 +1195,11 @@
       try {
         const prompt = [
           `Sen ${state.examType} alanında uzman bir matematik eğitmenisin.`,
-          `Şu soruyu sınavda 10 saniyede çözmenin en kısa pratik yolunu, kritik kestirmeyi ve cevabını net, kısa ve maddeli Türkçe ile yaz. Matematik ifadelerde $...$ kullan.`,
+          `Şu soruyu sınavda 10 saniyede çözmenin en kısa pratik yolunu, kritik kestirmeyi ve cevabını net, kısa ve maddeli Türkçe ile yaz. Başlık veya kalınlık için # veya ** kullanma; matematik ifadelerde $...$ kullan.`,
           `Soru: ${aiSource || manualSource}`
         ].join("\n");
         const ans = await callGeminiAPI({ prompt });
-        setStatus("cropStatus", ans || "10 saniyelik çözüm hazır.");
+        setStatus("cropStatus", cleanMarkdownForDisplay(ans) || "10 saniyelik çözüm hazır.");
       } catch (err) {
         setStatus("cropStatus", `10 Sn Çöz uyarısı: ${err.message}`, true);
       }
@@ -1860,7 +1892,7 @@
     document.getElementById("aiSourceText").value = item.userText || item.text || `[Görsel soru - Konu: ${item.topic}, Yıl: ${item.year || ""}]`;
     document.getElementById("aiSourceText").dataset.sourceQuestionId = item.id;
     document.getElementById("aiSourceText").scrollIntoView({ behavior: "smooth", block: "center" });
-    setStatus("aiStatus", "Kaynak soru aktarıldı; 'YZ Benzer Üret'e basabilirsin.");
+    setStatus("aiStatus", "Kaynak soru aktarıldı; 'YZ Benzer Soru Üret'e basabilirsin.");
   }
 
   async function generateSimilarQuestions() {
@@ -1885,7 +1917,7 @@
         `Sen ${state.examType} alanında uzman bir matematik soru yazarısın.`,
         `Konu: ${topic}`,
         `Verilen sorunun mantığına, zorluğuna ve sınav tarzına uygun ${count} adet özgün soru üret.`,
-        "Matematik ifadeleri temiz LaTeX ile yaz (örnek: $x^2$, $\\frac{a}{b}$, $\\int_0^1 f(x)\\,dx$).",
+        "Başlık veya kalınlık için # veya ** kullanma; matematik ifadeleri temiz LaTeX ile yaz (örnek: $x^2$, $\\frac{a}{b}$, $\\int_0^1 f(x)\\,dx$).",
         "Sadece geçerli JSON döndür.",
         'Biçim: {"sorular":[{"soru":"Soru metni ve A-E şıkları","cevap":"A"}]}',
         sourceText ? `Örnek soru metni:\n${sourceText}` : "Örnek soru görselde verilmiştir."
@@ -1906,13 +1938,15 @@
       const yearVal = linkedQ?.year || "2026";
       producedList.forEach((item, idx) => {
         const isObj = typeof item === "object" && item !== null;
-        const cleanAns = isObj && item.cevap ? String(item.cevap).trim().replace(/^Cevap:\s*/i, "") : "";
+        const rawAns = isObj && item.cevap ? String(item.cevap).trim().replace(/^Cevap:\s*/i, "") : "";
+        const rawQuestionText = isObj ? (item.soru || item.tamMetin || JSON.stringify(item)) : String(item);
         state.questions.unshift({
           id: "ai_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 5),
+          parentQuestionId: linkedQ ? linkedQ.id : "",
           topic: (isObj && TOPICS.includes(item.konu) && item.konu) || topic,
           year: yearVal,
-          answer: ["A", "B", "C", "D", "E"].includes(cleanAns.toUpperCase()) ? cleanAns.toUpperCase() : "",
-          text: isObj ? (item.soru || item.tamMetin || JSON.stringify(item)) : String(item),
+          answer: ["A", "B", "C", "D", "E"].includes(rawAns.toUpperCase()) ? rawAns.toUpperCase() : "",
+          text: cleanMarkdownForDisplay(rawQuestionText),
           image: "",
           source: "YZ Benzer Soru",
           examType: state.examType,
@@ -1924,7 +1958,7 @@
       saveState();
       renderPool();
       updateOpticSummary();
-      setStatus("aiStatus", `${producedList.length} benzer soru "${topic}" konu havuzuna eklendi.`);
+      setStatus("aiStatus", `${producedList.length} benzer soru "${topic}" havuzuna eklendi${linkedQ ? " ve kaynak kartın altında gösterildi" : ""}.`);
     } catch (err) {
       setStatus("aiStatus", `Üretim hatası: ${err.message}`, true);
     } finally {
@@ -2008,14 +2042,14 @@
         q.answer ? `Bilinen Cevap: ${q.answer}` : "",
         qText ? `Soru Metni:\n${qText}` : "Soru görselde verilmiştir.",
         "Bu soruyu sınavda 10 saniyede çözmenin en kısa taktiğini, kritik kestirmeyi ve doğru şıkkı net, kısa ve öz Türkçe ile yaz.",
-        "Matematik ifadeleri temiz LaTeX ile yaz (örnek: $x^2$, $\\frac{1}{2}$)."
+        "Başlık veya kalınlık için # veya ** kullanma; matematik ifadeleri temiz LaTeX ile yaz (örnek: $x^2$, $\\frac{1}{2}$)."
       ].filter(Boolean).join("\n");
 
       const solutionText = await callGeminiAPI({ prompt, imageDataUrl: q.image || "" });
-      q.shortcut = solutionText || "Çözüm üretilemedi.";
+      q.shortcut = cleanMarkdownForDisplay(solutionText) || "Çözüm üretilemedi.";
       state.openShortcutIds[id] = false;
       saveState();
-      setStatus("cropStatus", "10 Sn Çöz pratik yolu hazırlandı ve soruya kaydedildi.");
+      setStatus("cropStatus", "10 Sn Çöz pratik yolu kartın altına eklendi.");
     } catch (err) {
       state.openShortcutIds[id] = true;
       setStatus("cropStatus", `10 Sn Çöz hatası: ${err.message}`, true);
@@ -2034,11 +2068,43 @@
     const textarea = document.getElementById("shortcutInput_" + id);
     const q = state.questions.find(item => item.id === id);
     if (!q || !textarea) return;
-    q.shortcut = textarea.value.trim();
+    q.shortcut = cleanMarkdownForDisplay(textarea.value.trim());
     state.openShortcutIds[id] = false;
     saveState();
     renderPool();
     setStatus("cropStatus", "Bu soru için 10 Sn Çöz pratik yolu kaydedildi.");
+  }
+
+  function renderChildSimilarBlock(parentId) {
+    const children = state.questions.filter(item => item.parentQuestionId === parentId);
+    if (!children.length) return "";
+    return `
+      <div class="child-similar-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+          <strong style="font-size:12px; color:#d8b4fe;">Bu Soruya Üretilen Benzer Sorular (${children.length})</strong>
+          <span class="meta-tag">Konu havuzunda da kayıtlı</span>
+        </div>
+        <div class="child-similar-list">
+          ${children.map((cq, idx) => {
+            const inExam = state.activeExamIds.includes(cq.id);
+            return `
+              <div class="child-similar-item">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="topic-tag">Benzer #${idx + 1}</span>
+                  ${cq.answer ? `<span class="meta-tag">Cevap: ${escapeHtml(cq.answer)}</span>` : ""}
+                </div>
+                ${(cq.userText || cq.text) ? `<div class="q-text">${escapeHtml(cq.userText || cq.text)}</div>` : ""}
+                <div class="q-actions">
+                  <button class="btn-warn" onclick="runCard10SecSolve('${cq.id}')">10 Sn'de Çöz</button>
+                  <button class="btn-ghost" onclick="toggleExamItem('${cq.id}')">${inExam ? "Denemeden Çıkar" : "Denemeye Al"}</button>
+                  <button class="btn-danger" onclick="deleteQuestion('${cq.id}')">Sil</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
   }
 
   function renderQuestionCard(q, indexLabel) {
@@ -2070,19 +2136,20 @@
               <strong style="font-size:12px; color:#38bdf8;">10 Sn Çöz (Pratik Yol)</strong>
               <button class="btn-ghost" style="padding:2px 7px; font-size:11px;" onclick="toggleShortcutEditor('${q.id}')">Düzenle</button>
             </div>
-            <div class="q-shortcut-text">${escapeHtml(q.shortcut)}</div>
+            <div class="q-shortcut-text">${escapeHtml(cleanMarkdownForDisplay(q.shortcut))}</div>
           </div>
         ` : ""}
         ${isEditingShortcut ? `
           <div class="q-shortcut-box">
             <strong style="font-size:12px; color:#38bdf8;">10 Sn Çöz — Sadece Bu Soru İçin Pratik Yol</strong>
-            <textarea id="shortcutInput_${q.id}" class="q-shortcut-input" placeholder="Bu soruya özel kısa taktiği veya pratik çözümü yaz...">${escapeHtml(q.shortcut || "")}</textarea>
+            <textarea id="shortcutInput_${q.id}" class="q-shortcut-input" placeholder="Bu soruya özel kısa taktiği veya pratik çözümü yaz...">${escapeHtml(cleanMarkdownForDisplay(q.shortcut || ""))}</textarea>
             <div class="q-actions">
               <button class="btn-success" onclick="saveQuestionShortcut('${q.id}')">Kaydet</button>
               <button class="btn-ghost" onclick="toggleShortcutEditor('${q.id}')">Kapat</button>
             </div>
           </div>
         ` : ""}
+        ${renderChildSimilarBlock(q.id)}
         <div class="q-actions">
           <button class="btn-warn" ${isSolving ? "disabled" : ""} onclick="runCard10SecSolve('${q.id}')">${isSolving ? "Çözülüyor..." : "10 Sn'de Çöz"}</button>
           <button class="btn-ghost" onclick="toggleShortcutEditor('${q.id}')">${hasShortcut ? "10 Sn Çöz Notu" : "+ 10 Sn Çöz Ekle"}</button>
@@ -2189,7 +2256,7 @@
   }
 
   function deleteQuestion(id) {
-    state.questions = state.questions.filter(q => q.id !== id);
+    state.questions = state.questions.filter(q => q.id !== id && q.parentQuestionId !== id);
     state.activeExamIds = state.activeExamIds.filter(qId => qId !== id);
     saveState();
     renderPool();
@@ -2280,7 +2347,7 @@
           ${q.image ? `<img src="${q.image}" alt="Soru ${i + 1} görseli">` : ""}
           ${q.text ? `<div style="white-space:pre-wrap; margin-top:4px;">${escapeHtml(q.text)}</div>` : ""}
           ${withAnswers && q.answer ? `<div style="margin-top:6px;"><strong>Doğru Cevap:</strong> ${escapeHtml(q.answer)}</div>` : ""}
-          ${withAnswers && q.shortcut ? `<div style="margin-top:4px;"><strong>10 Sn Çöz (Pratik Yol):</strong> ${escapeHtml(q.shortcut)}</div>` : ""}
+          ${withAnswers && q.shortcut ? `<div style="margin-top:4px;"><strong>10 Sn Çöz (Pratik Yol):</strong> ${escapeHtml(cleanMarkdownForDisplay(q.shortcut))}</div>` : ""}
         </div>
       `).join("")}
     `;
