@@ -46,6 +46,29 @@
     button.secondary { background: #334155; }
     button.green { background: #059669; }
     .status { font-size: 0.82rem; color: #94a3b8; margin-top: 6px; }
+    .soru-onizleme {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .soru-onizleme-baslik {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
+    .soru-onizleme img {
+      display: block;
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+      margin-top: 8px;
+    }
     .out {
       white-space: pre-wrap;
       background: #0f172a;
@@ -177,6 +200,36 @@
         .trim();
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildQuestionPreviewHtml(soru, file) {
+      const hasText = Boolean(soru && soru.trim());
+      const hasFile = Boolean(file);
+      if (!hasText && !hasFile) return "";
+
+      const textHtml = hasText
+        ? `<div style="white-space:pre-wrap; line-height:1.5;">${escapeHtml(soru.trim())}</div>`
+        : "";
+
+      const imgHtml = hasFile
+        ? `<img src="${URL.createObjectURL(file)}" alt="Soru Görseli" />`
+        : "";
+
+      return `
+        <div class="soru-onizleme">
+          <div class="soru-onizleme-baslik">Soru</div>
+          ${textHtml}
+          ${imgHtml}
+        </div>
+      `;
+    }
+
     document.getElementById("saveKeyBtn").addEventListener("click", () => {
       const val = apiKeyInput.value.trim();
       if (!val) {
@@ -269,8 +322,13 @@
 
         const rawText = await callGemini({ prompt, file, jsonMode: false });
         const cleanText = formatCleanText(rawText);
+        const soruHtml = buildQuestionPreviewHtml(soru, file);
+
         workStatus.textContent = "Tamamlandı.";
-        sonucAlan.innerHTML = `<div class="out">${cleanText.replace(/</g, "&lt;")}</div>`;
+        sonucAlan.innerHTML = `
+          ${soruHtml}
+          <div class="out"><strong>10 Saniyelik Çözüm:</strong>\n\n${escapeHtml(cleanText)}</div>
+        `;
       } catch (err) {
         workStatus.textContent = `Hata: ${err.message}`;
       }
@@ -312,12 +370,13 @@
         const list = Array.isArray(parsed?.sorular) ? parsed.sorular : [];
         if (!list.length) throw new Error("Beklenen soru listesi gelmedi.");
 
+        const soruHtml = buildQuestionPreviewHtml(soru, file);
         workStatus.textContent = `${list.length} adet benzer soru üretildi.`;
-        sonucAlan.innerHTML = list.map((item, i) => `
+        sonucAlan.innerHTML = soruHtml + list.map((item, i) => `
           <div class="soru-kart">
             <div><strong>Soru ${i + 1}:</strong></div>
-            <div style="white-space:pre-wrap; margin-top:6px;">${formatCleanText(item.soru).replace(/</g, "&lt;")}</div>
-            <div class="cevap">Cevap: ${formatCleanText(item.cevap).replace(/</g, "&lt;")}</div>
+            <div style="white-space:pre-wrap; margin-top:6px;">${escapeHtml(formatCleanText(item.soru))}</div>
+            <div class="cevap">Cevap: ${escapeHtml(formatCleanText(item.cevap))}</div>
           </div>
         `).join("");
       } catch (err) {
