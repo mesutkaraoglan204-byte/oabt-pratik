@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.6</title>
+<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.8</title>
 <script>
   window.MathJax = {
     tex: {
@@ -676,10 +676,10 @@
   <button class="btn-ghost" data-exam="TYT Mat" onclick="selectExamType('TYT Mat', this)">TYT Mat (40)</button>
   <button class="btn-ghost" data-exam="AYT Mat" onclick="selectExamType('AYT Mat', this)">AYT Mat (40)</button>
   <button class="btn-ghost" data-exam="MEB-AGS" onclick="selectExamType('MEB-AGS', this)">MEB-AGS (80)</button>
-  <button class="btn-ghost" data-exam="KPSS" onclick="selectExamType('KPSS', this)">KPSS (30)</button>
-  <button class="btn-ghost" data-exam="ALES" onclick="selectExamType('ALES', this)">ALES (50)</button>
-  <button class="btn-ghost" data-exam="DGS" onclick="selectExamType('DGS', this)">DGS (50)</button>
-  <button class="btn-ghost" data-exam="LGS" onclick="selectExamType('LGS', this)">LGS (20)</button>
+  <button class="btn-ghost" data-exam="KPSS" onclick="selectExamType('KPSS', this)">KPSS (120)</button>
+  <button class="btn-ghost" data-exam="ALES" onclick="selectExamType('ALES', this)">ALES (100)</button>
+  <button class="btn-ghost" data-exam="DGS" onclick="selectExamType('DGS', this)">DGS (100)</button>
+  <button class="btn-ghost" data-exam="LGS" onclick="selectExamType('LGS', this)">LGS (90)</button>
 
   <span class="custom-count-box">
     <span class="meta-tag" id="customCountLabel" style="padding:1px 6px;">ÖABT İlkmat Soru:</span>
@@ -782,6 +782,10 @@
     <div class="panel-header">
       <div class="panel-title">Konu Konu Havuz &amp; Deneme Listesi</div>
       <div class="sub-bar" style="margin:0;">
+        <select id="examFilterSelect" onchange="handleExamFilterChange()">
+          <option value="ACTIVE" selected>Sınav: Seçili Sınav</option>
+          <option value="ALL">Sınav: Tüm Sınavlar (Karma)</option>
+        </select>
         <select id="poolGroupModeSelect" onchange="renderPool()">
           <option value="grouped" selected>Görünüm: Konu Konu Ayrılmış</option>
           <option value="flat">Görünüm: Tek Liste</option>
@@ -903,10 +907,10 @@
     "TYT Mat": { count: 40, minutes: 60 },
     "AYT Mat": { count: 40, minutes: 75 },
     "MEB-AGS": { count: 80, minutes: 110 },
-    "KPSS": { count: 30, minutes: 45 },
-    "ALES": { count: 50, minutes: 75 },
-    "DGS": { count: 50, minutes: 75 },
-    "LGS": { count: 20, minutes: 40 }
+    "KPSS": { count: 120, minutes: 130 },
+    "ALES": { count: 100, minutes: 150 },
+    "DGS": { count: 100, minutes: 135 },
+    "LGS": { count: 90, minutes: 165 }
   };
 
   const EXAM_TOPICS = {
@@ -1009,7 +1013,15 @@
     return rawTopic;
   }
 
+  function getQuestionExamType(q) {
+    if (!q) return state.examType;
+    return q.examType || state.examType;
+  }
+
   function getTopicsForExam(examName) {
+    if (examName === "ALL") {
+      return getAllKnownTopics();
+    }
     return EXAM_TOPICS[examName] || EXAM_TOPICS["ÖABT İlkmat"];
   }
 
@@ -1059,12 +1071,14 @@
     const filterSel = document.getElementById("topicFilterSelect");
     if (filterSel) {
       const prev = filterSel.value;
-      const poolExtraTopics = state.questions
+      const scopeQuestions = getExamScopedQuestions();
+      const poolExtraTopics = scopeQuestions
         .map(q => normalizeLegacyTopicName(q.topic))
         .filter(t => t && !examTopics.includes(t));
       const combinedFilterTopics = [...examTopics, ...Array.from(new Set(poolExtraTopics))];
+      const scopeLabel = examName === "ALL" ? "Tüm Sınavlar" : examName;
       filterSel.innerHTML = [
-        `<option value="Tümü">Tüm Konular (${escapeHtml(examName)})</option>`,
+        `<option value="Tümü">Tüm Konular (${escapeHtml(scopeLabel)})</option>`,
         ...combinedFilterTopics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`)
       ].join("");
       filterSel.value = (prev === "Tümü" || combinedFilterTopics.includes(prev)) ? prev : "Tümü";
@@ -1079,6 +1093,7 @@
 
   const state = {
     examType: "ÖABT İlkmat",
+    examFilterMode: "ACTIVE",
     customExamCounts: {},
     weekExam: 1,
     miniTestCount: "default",
@@ -1391,22 +1406,33 @@
   function updateExamHeader() {
     syncExamTabLabels();
     const target = getTargetQuestionCount();
+    const scopeSuffix = state.examFilterMode === "ALL" ? " • Tüm Sınavlar" : "";
     const examLabel = state.miniTestCount !== "default"
-      ? `${state.examType} • ${state.weekExam}. Deneme (Mini Test: ${target})`
-      : `${state.examType} • ${state.weekExam}. Deneme (${target} Soru)`;
+      ? `${state.examType} • ${state.weekExam}. Deneme (Mini Test: ${target})${scopeSuffix}`
+      : `${state.examType} • ${state.weekExam}. Deneme (${target} Soru)${scopeSuffix}`;
     document.getElementById("examSummaryBadge").textContent = examLabel;
     document.getElementById("targetStats").textContent = `Hedef Soru: ${target}`;
     renderOpticGrid(Math.min(Math.max(state.activeExamIds.length || target, 10), 50));
+  }
+
+  function handleExamFilterChange() {
+    const sel = document.getElementById("examFilterSelect");
+    state.examFilterMode = sel ? sel.value : "ACTIVE";
+    syncTopicSelectorsForExam(state.examFilterMode === "ALL" ? "ALL" : state.examType);
+    updateExamHeader();
+    renderPool();
+    updateOpticSummary();
   }
 
   function selectExamType(type, btn) {
     state.examType = type;
     document.querySelectorAll(".exam-tabs [data-exam]").forEach(b => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
-    syncTopicSelectorsForExam(type);
+    syncTopicSelectorsForExam(state.examFilterMode === "ALL" ? "ALL" : type);
     resetTimer();
     updateExamHeader();
     renderPool();
+    updateOpticSummary();
   }
 
   function selectWeekExam(weekNum, btn) {
@@ -1488,10 +1514,10 @@
     const aiSource = cleanPageArtifacts((document.getElementById("aiSourceText")?.value || "").trim());
     const manualSource = cleanPageArtifacts((document.getElementById("manualQuestionText")?.value || "").trim());
     const filtered = getFilteredQuestions();
-    const targetQ = filtered[0] || state.questions[0] || null;
+    const targetQ = filtered[0] || getExamScopedQuestions()[0] || null;
 
     if (!aiSource && !manualSource && !targetQ) {
-      setStatus("cropStatus", "10 sn sayaç başladı. Soru için havuza/forma bir soru ekle veya karttaki '10 Sn'de Çöz'e bas.");
+      setStatus("cropStatus", `10 sn sayaç başladı. ${state.examType} için havuza/forma bir soru ekle veya karttaki '10 Sn'de Çöz'e bas.`);
       return;
     }
 
@@ -2022,8 +2048,9 @@
       return;
     }
 
+    const qExam = getQuestionExamType(q);
     const allKnown = getAllKnownTopics().filter(t => t !== "Cevap Anahtarı");
-    const topic = q.topic && allKnown.includes(q.topic) ? q.topic : (getTopicsForExam(q.examType || state.examType)[0] || "Genel / Karma Soru");
+    const topic = q.topic && allKnown.includes(q.topic) ? q.topic : (getTopicsForExam(qExam)[0] || "Genel / Karma Soru");
     const manualBatch = parseInt(document.getElementById("aiBatchCount")?.value, 10) || 1;
     const multiplier = Math.min(10, Math.max(1, manualBatch));
 
@@ -2037,7 +2064,7 @@
         : "Seçili alandaki HER BİR SORU için 1'er adet özgün benzer soru üret (seçili alanda 1 soru varsa 1 soru, 2 soru varsa 2 soru, N soru varsa N soru üret; seçili alan dışındaki soruları üretme).";
 
       const prompt = [
-        `Sen ${q.examType || state.examType} alanında uzman bir matematik soru yazarısın.`,
+        `Sen ${qExam} alanında uzman bir matematik soru yazarısın.`,
         `Konu: ${topic}`,
         "Önce kullanıcının seçtiği alandaki (veya metindeki) soruları say; yalnızca seçili alandaki o soruların benzerini üret.",
         countRule,
@@ -2075,7 +2102,7 @@
           text: cleanMarkdownForDisplay(rawQuestionText),
           image: "",
           source: "Seçili Alandan YZ Benzer Soru",
-          examType: q.examType || state.examType,
+          examType: qExam,
           weekExam: q.weekExam || state.weekExam,
           createdAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
         });
@@ -2083,7 +2110,7 @@
 
       saveState();
       updateOpticSummary();
-      setStatus("cropStatus", `${producedList.length} benzer soru üretilip havuza eklendi.`);
+      setStatus("cropStatus", `${producedList.length} benzer soru ${qExam} havuzuna eklendi.`);
     } catch (err) {
       setStatus("cropStatus", `Benzer soru üretim hatası: ${err.message}`, true);
     } finally {
@@ -2162,10 +2189,10 @@
 
     saveState();
     clearCropSelection();
-    syncTopicSelectorsForExam(state.examType);
+    syncTopicSelectorsForExam(state.examFilterMode === "ALL" ? "ALL" : state.examType);
     renderPool();
     updateOpticSummary();
-    setStatus("cropStatus", `Soru "${topic}" konusunun havuzuna eklendi.`);
+    setStatus("cropStatus", `Soru "${topic}" (${state.examType}) havuzuna eklendi.`);
   }
 
   async function addSelectedCropsToPool() {
@@ -2201,10 +2228,10 @@
 
     clearCropSelection();
     saveState();
-    syncTopicSelectorsForExam(state.examType);
+    syncTopicSelectorsForExam(state.examFilterMode === "ALL" ? "ALL" : state.examType);
     renderPool();
     updateOpticSummary();
-    setStatus("cropStatus", `${added} soru konularına göre ayrılıp havuza eklendi.`);
+    setStatus("cropStatus", `${added} soru ${state.examType} havuzuna eklendi.`);
   }
 
   async function extractPageText(page) {
@@ -2229,10 +2256,10 @@
     try {
       await importSinglePdfPageObject(state.pdfPageNum);
       saveState();
-      syncTopicSelectorsForExam(state.examType);
+      syncTopicSelectorsForExam(state.examFilterMode === "ALL" ? "ALL" : state.examType);
       renderPool();
       updateOpticSummary();
-      setStatus("cropStatus", `Sayfa ${state.pdfPageNum} doğrudan havuza eklendi.`);
+      setStatus("cropStatus", `Sayfa ${state.pdfPageNum} ${state.examType} havuzuna eklendi.`);
     } catch (err) {
       setStatus("cropStatus", "Aktarım hatası: " + err.message, true);
     } finally {
@@ -2288,9 +2315,7 @@
       setStatus("cropStatus", "Aktarılı cevap anahtarı bulunamadı; önce cevap anahtarı içeren PDF sayfasını aktar veya elle gir.", true);
       return;
     }
-    const sourceList = state.activeExamIds.length
-      ? state.activeExamIds.map(id => state.questions.find(q => q.id === id)).filter(Boolean)
-      : getFilteredQuestions();
+    const sourceList = getExamScopedQuestions();
     const totalSlots = Math.min(Math.max(sourceList.length || getTargetQuestionCount(), 10), 50);
 
     let applied = 0;
@@ -2382,7 +2407,7 @@
     const failedPages = [];
     try {
       for (let p = 1; p <= total; p++) {
-        setStatus("cropStatus", `PDF havuza aktarılıyor: Sayfa ${p} / ${total}...`);
+        setStatus("cropStatus", `PDF ${state.examType} havuzuna aktarılıyor: Sayfa ${p} / ${total}...`);
         try {
           const item = await buildPageItemObject(p, batchTag);
           item.importOrder = p;
@@ -2394,7 +2419,7 @@
       collected.sort((a, b) => (a.pageNum || 0) - (b.pageNum || 0));
       state.questions.push(...collected);
       saveState();
-      syncTopicSelectorsForExam(state.examType);
+      syncTopicSelectorsForExam(state.examFilterMode === "ALL" ? "ALL" : state.examType);
       renderPool();
       updateOpticSummary();
       if (failedPages.length) {
@@ -2404,7 +2429,7 @@
           true
         );
       } else {
-        setStatus("cropStatus", `Tamamlandı: ${collected.length} / ${total} sayfa 1 → ${total} sırasıyla eksiksiz eklendi.`);
+        setStatus("cropStatus", `Tamamlandı: ${collected.length} / ${total} sayfa ${state.examType} havuzuna eklendi.`);
       }
     } catch (err) {
       setStatus("cropStatus", "Toplu aktarım hatası: " + err.message, true);
@@ -2446,12 +2471,12 @@
         createdAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
       });
       saveState();
-      syncTopicSelectorsForExam(state.examType);
+      syncTopicSelectorsForExam(state.examFilterMode === "ALL" ? "ALL" : state.examType);
       renderPool();
       updateOpticSummary();
       document.getElementById("manualQuestionText").value = "";
       fileInput.value = "";
-      setStatus("cropStatus", `Soru "${topic}" konusunun havuzuna eklendi.`);
+      setStatus("cropStatus", `Soru "${topic}" (${state.examType}) havuzuna eklendi.`);
     };
 
     if (file) {
@@ -2466,7 +2491,7 @@
   function sendToAiGenerator(questionId) {
     const item = state.questions.find(q => q.id === questionId);
     if (!item) return;
-    const normTopic = normalizeLegacyTopicName(item.topic || getTopicsForExam(state.examType)[0]);
+    const normTopic = normalizeLegacyTopicName(item.topic || getTopicsForExam(getQuestionExamType(item))[0]);
     const aiTopicSel = document.getElementById("aiTopicSelect");
     if (aiTopicSel && Array.from(aiTopicSel.options).some(o => o.value === normTopic)) {
       aiTopicSel.value = normTopic;
@@ -2484,6 +2509,7 @@
     const sourceText = cleanPageArtifacts(sourceEl.value.trim());
     const linkedQ = state.questions.find(q => q.id === sourceEl.dataset.sourceQuestionId) || null;
     const sourceImg = linkedQ && linkedQ.image ? linkedQ.image : "";
+    const targetExam = linkedQ ? getQuestionExamType(linkedQ) : state.examType;
 
     if (!sourceText && !sourceImg) {
       setStatus("aiStatus", "Önce örnek bir soru metni yaz veya havuzdan 'YZ Benzer Üret'e bas.", true);
@@ -2496,7 +2522,7 @@
 
     try {
       const prompt = [
-        `Sen ${state.examType} alanında uzman bir matematik soru yazarısın.`,
+        `Sen ${targetExam} alanında uzman bir matematik soru yazarısın.`,
         `Konu: ${topic}`,
         "Kaynak metinde veya görselde birden fazla soru varsa SADECE TEK BİR SORUYU (ilk/ana soruyu) seç; diğer sorularla karıştırma veya birden fazla farklı kaynak soruyu birleştirme.",
         `Seçtiğin tek sorunun mantığına, zorluğuna ve sınav tarzına uygun ${count} adet özgün benzer soru üret.`,
@@ -2534,22 +2560,28 @@
           text: cleanMarkdownForDisplay(rawQuestionText),
           image: "",
           source: "YZ Benzer Soru",
-          examType: state.examType,
+          examType: targetExam,
           weekExam: state.weekExam,
           createdAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
         });
       });
 
       saveState();
-      syncTopicSelectorsForExam(state.examType);
+      syncTopicSelectorsForExam(state.examFilterMode === "ALL" ? "ALL" : state.examType);
       renderPool();
       updateOpticSummary();
-      setStatus("aiStatus", `${producedList.length} benzer soru "${topic}" havuzuna eklendi${linkedQ ? " ve kaynak kartın altında gösterildi" : ""}.`);
+      setStatus("aiStatus", `${producedList.length} benzer soru "${topic}" (${targetExam}) havuzuna eklendi${linkedQ ? " ve kaynak kartın altında gösterildi" : ""}.`);
     } catch (err) {
       setStatus("aiStatus", `Üretim hatası: ${err.message}`, true);
     } finally {
       btn.disabled = false;
     }
+  }
+
+  function getExamScopedQuestions(includeAllExams = (state.examFilterMode === "ALL")) {
+    const all = state.questions.slice();
+    if (includeAllExams) return all;
+    return all.filter(q => getQuestionExamType(q) === state.examType);
   }
 
   function getFilteredQuestions() {
@@ -2558,7 +2590,7 @@
     const searchEl = document.getElementById("poolSearchInput");
     const query = searchEl ? searchEl.value.toLowerCase().trim() : "";
 
-    let list = state.questions.slice();
+    let list = getExamScopedQuestions();
     if (selectedYear !== "Tümü") {
       list = list.filter(q => (q.year || detectYearFromText((q.text || "") + " " + (q.source || ""))) === selectedYear);
     }
@@ -2567,7 +2599,7 @@
     }
     if (query) {
       list = list.filter(q =>
-        ((q.year || "") + " " + (q.userText || "") + " " + (q.text || "") + " " + (q.topic || "") + " " + (q.source || "") + " " + (q.examType || "") + " " + (q.summary || "") + " " + (q.shortcut || ""))
+        ((q.year || "") + " " + (q.userText || "") + " " + (q.text || "") + " " + (q.topic || "") + " " + (q.source || "") + " " + getQuestionExamType(q) + " " + (q.summary || "") + " " + (q.shortcut || ""))
           .toLowerCase()
           .includes(query)
       );
@@ -2580,7 +2612,7 @@
     if (!q) return;
     q[field] = field === "topic" ? normalizeLegacyTopicName(value) : value;
     saveState();
-    syncTopicSelectorsForExam(state.examType);
+    syncTopicSelectorsForExam(state.examFilterMode === "ALL" ? "ALL" : state.examType);
     renderPool();
     updateOpticSummary();
   }
@@ -2603,8 +2635,9 @@
     const targetText = cleanPageArtifacts(customText || (q.userText || q.text || "").trim());
     const targetImg = customImg || q.image || "";
     const normTopic = normalizeLegacyTopicName(q.topic || "Genel / Karma Soru");
+    const qExam = getQuestionExamType(q);
     const prompt = [
-      `Sen ${q.examType || state.examType} alanında uzman bir matematik eğitmenisin.`,
+      `Sen ${qExam} alanında uzman bir matematik eğitmenisin.`,
       `Konu: ${normTopic} • Yıl: ${q.year || ""}`,
       "Bu sorunun dayandığı konunun kritik kuralını, temel formülünü veya sık yapılan tuzak/hatayı 2-4 satırlık kısa ve öz bir 'Konu Özeti' (hap bilgi) olarak yaz.",
       "Uzun ders anlatımına girme; öğrenci eksik olduğu konuyu görünce temel kuralı hemen hatırlasın.",
@@ -2678,8 +2711,9 @@
     const targetText = cleanPageArtifacts(customText || (q.userText || q.text || "").trim());
     const targetImg = customImg || q.image || "";
     const normTopic = normalizeLegacyTopicName(q.topic || "Genel / Karma Soru");
+    const qExam = getQuestionExamType(q);
     const prompt = [
-      `Sen ${q.examType || state.examType} alanında uzman bir matematik eğitmenisin.`,
+      `Sen ${qExam} alanında uzman bir matematik eğitmenisin.`,
       `Konu: ${normTopic} • Yıl: ${q.year || ""}`,
       q.answer ? `Bilinen Cevap: ${q.answer}` : "",
       "Metinde veya görselde birden fazla soru varsa SADECE TEK BİR SORUYU (ilk/ana soruyu) seç; diğer soruların çözümünü veya özetini ASLA yazma.",
@@ -2807,6 +2841,7 @@
   function renderQuestionCard(q, indexLabel) {
     const inExam = state.activeExamIds.includes(q.id);
     const normTopic = normalizeLegacyTopicName(q.topic);
+    const qExam = getQuestionExamType(q);
     const hasSummary = Boolean(q.summary && q.summary.trim());
     const isEditingSummary = Boolean(state.openSummaryIds[q.id]);
     const isSummarizing = Boolean(state.summarizingIds[q.id]);
@@ -2819,13 +2854,14 @@
     const displayText = cleanPageArtifacts(q.userText || q.text || "");
 
     const knownTopics = getAllKnownTopics();
-    const cardTopicOptions = Array.from(new Set([...getTopicsForExam(state.examType), normTopic, ...knownTopics]));
+    const cardTopicOptions = Array.from(new Set([...getTopicsForExam(qExam), normTopic, ...knownTopics]));
 
     return `
       <div class="q-card" id="qcard_${q.id}">
         <div class="q-card-top">
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <strong>${escapeHtml(indexLabel)}</strong>
+            <span class="meta-tag">${escapeHtml(qExam)}</span>
             <span class="badge">${escapeHtml(q.year || detectYearFromText((q.text || "") + " " + (q.source || "")))}</span>
             <span class="topic-tag">${escapeHtml(normTopic)}</span>
             <span class="meta-tag">${escapeHtml(q.source || "Havuz")}</span>
@@ -2908,6 +2944,10 @@
           <button class="btn-danger" onclick="deleteQuestion('${q.id}')">Sil</button>
         </div>
         <div class="q-edit-row">
+          <span class="meta-tag">Sınav:</span>
+          <select onchange="updateQuestionMeta('${q.id}', 'examType', this.value)">
+            ${Object.keys(EXAM_STANDARDS).map(ex => `<option value="${escapeHtml(ex)}" ${qExam === ex ? "selected" : ""}>${escapeHtml(ex)}</option>`).join("")}
+          </select>
           <span class="meta-tag">Yıl:</span>
           <select onchange="updateQuestionMeta('${q.id}', 'year', this.value)">
             ${YEARS.map(y => `<option value="${y}" ${(q.year || detectYearFromText((q.text || "") + " " + (q.source || ""))) === y ? "selected" : ""}>${y}</option>`).join("")}
@@ -2927,7 +2967,8 @@
 
   function buildGroupedBuckets(list) {
     const topicBuckets = new Map();
-    getTopicsForExam(state.examType).forEach(t => topicBuckets.set(t, []));
+    const bucketSource = state.examFilterMode === "ALL" ? "ALL" : state.examType;
+    getTopicsForExam(bucketSource).forEach(t => topicBuckets.set(t, []));
     list.forEach(q => {
       const bucketKey = normalizeLegacyTopicName(q.topic);
       if (!topicBuckets.has(bucketKey)) topicBuckets.set(bucketKey, []);
@@ -2949,14 +2990,16 @@
 
   function renderPool() {
     const listEl = document.getElementById("poolList");
+    const scopedTotal = getExamScopedQuestions().length;
     const filtered = getFilteredQuestions();
     const groupMode = document.getElementById("poolGroupModeSelect")?.value || "grouped";
+    const scopeText = state.examFilterMode === "ALL" ? "Tüm Sınavlar" : state.examType;
 
     document.getElementById("poolStats").textContent =
-      `Havuz: ${filtered.length} gösterilen / ${state.questions.length} toplam`;
+      `Havuz (${scopeText}): ${filtered.length} gösterilen / ${scopedTotal} sınav sorusu (Toplam: ${state.questions.length})`;
 
     if (!filtered.length) {
-      listEl.innerHTML = `<div class="empty-hint">Bu kriterde soru bulunmuyor. PDF'ten kutu çizip ekleyebilir veya doğrudan PDF'i havuza aktarabilirsin.</div>`;
+      listEl.innerHTML = `<div class="empty-hint">${escapeHtml(scopeText)} için bu kriterde soru bulunmuyor. PDF'ten kutu çizip ekleyebilir veya doğrudan PDF'i havuza aktarabilirsin.</div>`;
       return;
     }
 
@@ -3003,7 +3046,7 @@
     const filtered = getFilteredQuestions();
     const target = getTargetQuestionCount();
     if (!filtered.length) {
-      setStatus("cropStatus", "Deneme kurmak için seçili konuda soru bulunmuyor.", true);
+      setStatus("cropStatus", `Deneme kurmak için ${state.examType} kapsamında soru bulunmuyor.`, true);
       return;
     }
     state.activeExamIds = filtered.slice(0, target).map(q => q.id);
@@ -3018,7 +3061,7 @@
     delete state.cardCropOpenIds[id];
     delete state.cardCropRects[id];
     saveState();
-    syncTopicSelectorsForExam(state.examType);
+    syncTopicSelectorsForExam(state.examFilterMode === "ALL" ? "ALL" : state.examType);
     renderPool();
     updateExamHeader();
   }
@@ -3058,9 +3101,10 @@
   }
 
   function updateOpticSummary() {
-    const sourceList = state.activeExamIds.length
-      ? state.activeExamIds.map(id => state.questions.find(q => q.id === id)).filter(Boolean)
-      : getFilteredQuestions();
+    const scopedActive = state.activeExamIds
+      .map(id => state.questions.find(q => q.id === id))
+      .filter(q => q && (state.examFilterMode === "ALL" || getQuestionExamType(q) === state.examType));
+    const sourceList = scopedActive.length ? scopedActive : getFilteredQuestions();
 
     const totalSlots = Math.min(Math.max(sourceList.length || getTargetQuestionCount(), 10), 50);
     let filled = 0;
@@ -3092,12 +3136,13 @@
   function renderSinglePrintQuestion(q, labelText, withAnswers) {
     const cleanQText = cleanPageArtifacts(q.userText || q.text || "");
     const normTopic = normalizeLegacyTopicName(q.topic);
+    const qExam = getQuestionExamType(q);
     const cleanSummary = cleanMarkdownForDisplay(q.summary || "");
     const cleanShortcut = cleanMarkdownForDisplay(q.shortcut || "");
     const qYear = q.year || detectYearFromText((q.text || "") + " " + (q.source || ""));
     return `
       <div class="print-q">
-        <div><strong>${escapeHtml(labelText)}</strong> <span>[${escapeHtml(normTopic)} • ${escapeHtml(qYear)}]</span></div>
+        <div><strong>${escapeHtml(labelText)}</strong> <span>[${escapeHtml(qExam)} • ${escapeHtml(normTopic)} • ${escapeHtml(qYear)}]</span></div>
         ${q.image ? `<img src="${q.image}" alt="${escapeHtml(labelText)} görseli">` : ""}
         ${cleanQText ? `<div style="white-space:pre-wrap; margin-top:6px;">${escapeHtml(cleanQText)}</div>` : ""}
         ${withAnswers && q.answer ? `<div style="margin-top:6px;"><strong>Doğru Cevap:</strong> ${escapeHtml(q.answer)}</div>` : ""}
@@ -3123,7 +3168,8 @@
     const yearSuffix = yearTag && yearTag !== "Tümü" ? ` • ${yearTag}` : "";
     const groupMode = document.getElementById("poolGroupModeSelect")?.value || "grouped";
     const modeLabel = groupMode === "grouped" ? "Konu Konu Ayrılmış" : "Tek Liste";
-    const title = `${state.examType} — ${state.weekExam}. Deneme${yearSuffix} • ${modeLabel} ${withAnswers ? "(Konu Özetli & 10 Sn Pratik Çözümlü PDF)" : "(Soru Kitapçığı)"}`;
+    const examScopeTitle = state.examFilterMode === "ALL" ? "Tüm Sınavlar (Karma)" : state.examType;
+    const title = `${examScopeTitle} — ${state.weekExam}. Deneme${yearSuffix} • ${modeLabel} ${withAnswers ? "(Konu Özetli & 10 Sn Pratik Çözümlü PDF)" : "(Soru Kitapçığı)"}`;
 
     let bodyHtml = "";
     if (groupMode === "grouped") {
@@ -3141,7 +3187,7 @@
 
     bookletEl.innerHTML = `
       <h2 style="margin:0 0 6px 0;">${escapeHtml(title)}</h2>
-      <p style="margin:0 0 12px 0; font-size:13px;">Toplam Soru: ${sourceList.length} • Görünüm: ${escapeHtml(modeLabel)} • Tarih: ${new Date().toLocaleDateString("tr-TR")}</p>
+      <p style="margin:0 0 12px 0; font-size:13px;">Sınav Kapsamı: ${escapeHtml(examScopeTitle)} • Toplam Soru: ${sourceList.length} • Görünüm: ${escapeHtml(modeLabel)} • Tarih: ${new Date().toLocaleDateString("tr-TR")}</p>
       <hr style="margin-bottom:14px;">
       ${bodyHtml}
     `;
@@ -3149,13 +3195,15 @@
 
   async function printBooklet(withAnswers) {
     if (state.isPrintingSolved) return;
-    const sourceList = (state.activeExamIds.length
-      ? state.activeExamIds.map(id => state.questions.find(q => q.id === id)).filter(Boolean)
-      : getFilteredQuestions()
-    ).filter(q => q && normalizeLegacyTopicName(q.topic) !== "Cevap Anahtarı");
+    const scopedActive = state.activeExamIds
+      .map(id => state.questions.find(q => q.id === id))
+      .filter(q => q && (state.examFilterMode === "ALL" || getQuestionExamType(q) === state.examType));
+
+    const sourceList = (scopedActive.length ? scopedActive : getFilteredQuestions())
+      .filter(q => q && normalizeLegacyTopicName(q.topic) !== "Cevap Anahtarı");
 
     if (!sourceList.length) {
-      setStatus("cropStatus", "PDF çıktısı alınacak soru bulunamadı.", true);
+      setStatus("cropStatus", `${state.examType} için PDF çıktısı alınacak soru bulunamadı.`, true);
       return;
     }
 
