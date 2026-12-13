@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.3</title>
+<title>Birleşik Sınav, PDF Kırpma &amp; Soru Bankası Stüdyosu v4.4</title>
 <script>
   window.MathJax = {
     tex: {
@@ -848,7 +848,6 @@
 </div>
 
 <div id="printableBooklet"></div>
-
 <script>
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -1742,17 +1741,23 @@
     }
 
     const topic = q.topic && TOPICS.includes(q.topic) && q.topic !== "Cevap Anahtarı" ? q.topic : "Analiz";
-    const count = Math.min(10, Math.max(1, parseInt(document.getElementById("aiBatchCount")?.value, 10) || 1));
+    const manualBatch = parseInt(document.getElementById("aiBatchCount")?.value, 10) || 1;
+    const multiplier = Math.min(10, Math.max(1, manualBatch));
 
     state.generatingSimilarIds[id] = true;
     renderPool();
-    setStatus("cropStatus", `Seçili alandaki soru(lar) için ${count} benzer soru üretilip havuza ekleniyor...`);
+    setStatus("cropStatus", "Seçili alandaki soru(lar) tespit edilip benzerleri üretiliyor...");
 
     try {
+      const countRule = multiplier > 1
+        ? `Seçili alandaki HER BİR SORU için ${multiplier} adet özgün benzer soru üret (seçili alanda N soru varsa toplam N*${multiplier} soru üret).`
+        : "Seçili alandaki HER BİR SORU için 1'er adet özgün benzer soru üret (seçili alanda 1 soru varsa 1 soru, 2 soru varsa 2 soru, N soru varsa N soru üret; seçili alan dışındaki soruları üretme).";
+
       const prompt = [
         `Sen ${q.examType || state.examType} alanında uzman bir matematik soru yazarısın.`,
         `Konu: ${topic}`,
-        `Kullanıcının seçtiği alandaki soru(lar)a uygun ${count} adet özgün benzer soru üret (seçili alanda birden fazla soru varsa sırayla benzerlerini üret).`,
+        "Önce kullanıcının seçtiği alandaki (veya metindeki) soruları say; yalnızca seçili alandaki o soruların benzerini üret.",
+        countRule,
         "Başlık veya kalınlık için # veya ** kullanma; matematik ifadeleri temiz LaTeX ile yaz (örnek: $x^2$, $\\frac{a}{b}$).",
         "Sadece geçerli JSON döndür.",
         'Biçim: {"sorular":[{"soru":"Soru metni ve A-E şıkları","cevap":"A"}]}',
@@ -1772,7 +1777,8 @@
       }
 
       const yearVal = q.year || "2026";
-      producedList.forEach((item, idx) => {
+      const itemsToAdd = producedList.slice().reverse();
+      itemsToAdd.forEach((item, idx) => {
         const isObj = typeof item === "object" && item !== null;
         const rawAns = isObj && item.cevap ? String(item.cevap).trim().replace(/^Cevap:\s*/i, "") : "";
         const rawQuestionText = isObj ? (item.soru || item.tamMetin || JSON.stringify(item)) : String(item);
@@ -2220,7 +2226,8 @@
       }
 
       const yearVal = linkedQ?.year || "2026";
-      producedList.forEach((item, idx) => {
+      const itemsToAdd = producedList.slice().reverse();
+      itemsToAdd.forEach((item, idx) => {
         const isObj = typeof item === "object" && item !== null;
         const rawAns = isObj && item.cevap ? String(item.cevap).trim().replace(/^Cevap:\s*/i, "") : "";
         const rawQuestionText = isObj ? (item.soru || item.tamMetin || JSON.stringify(item)) : String(item);
